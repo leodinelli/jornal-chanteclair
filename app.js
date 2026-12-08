@@ -7,6 +7,11 @@
   var CHAVE = "chanteclair-jornal:v1";
   var CHAVE_AVISO = "chanteclair-jornal:aviso-ok";
   var LOGO_PADRAO = "assets/logo-chanteclair.png";
+  var PAPEIS = {
+    creme: { papel: "#f3ecdc", quadro: "#e9dfc8", fioc: "#b9ad93" },
+    antigo: { papel: "#e8dcbf", quadro: "#dccdaa", fioc: "#a99b7b" },
+    branco: { papel: "#ffffff", quadro: "#eef0f3", fioc: "#c9ccd2" }
+  };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -35,6 +40,7 @@
       foot: "7 de dezembro de 2026 · The Chanteclair News",
       cols: 2,
       mode: "colunas",
+      papel: "creme",
       arts: [
         { id: uid(), col: 0, k: "Destaque", t: "Air Uniqon", img: "assets/exemplo-aviao.png",
           b: '<p style="text-align: justify;">Fundada em 2025, a Air Uniqon é uma companhia aérea virtual alemã especializada em viagens aéreas regionais de passageiros. Com sede em Rüthnick, Alemanha, a empresa conecta Friedrichshafen (FDH) às cidades alemãs de Berlim (BER), Hamburgo (HAM) e Sylt (GWT). Voos físicos são operados pela companhia aérea regional alemã Avanti Air (4A) utilizando uma aeronave Bombardier Dash 8-400 de 78 lugares. Tanto serviços de classe Econômica quanto Classe Executiva estão disponíveis para reserva sob o código H1. Edição em HR-169 agora.</p><p>Descubra nossa lista completa de transportadoras parceiras <a href="#">aqui</a>.</p>' },
@@ -107,6 +113,7 @@
       title: txt(d.title, 400), sub: txt(d.sub, 600), foot: txt(d.foot, 240),
       cols: [1, 2, 3].indexOf(+d.cols) >= 0 ? +d.cols : 2,
       mode: d.mode === "livre" ? "livre" : "colunas",
+      papel: PAPEIS[d.papel] ? d.papel : "creme",
       arts: []
     };
     (Array.isArray(d.arts) ? d.arts : []).slice(0, 40).forEach(function (a) {
@@ -203,6 +210,10 @@
   function render() {
     esconderImgbar();
     page.replaceChildren();
+    var cor = PAPEIS[S.papel] || PAPEIS.creme;
+    page.style.setProperty("--papel", cor.papel);
+    page.style.setProperty("--quadro", cor.quadro);
+    page.style.setProperty("--fioc", cor.fioc);
 
     var head = el("header", "pg-head");
     var lw = el("div", "pg-logo-w");
@@ -253,6 +264,7 @@
     ajustarNome();
     if (S.mode === "livre") { posicionarLivre(); ajustarAltura(); }
     $$("[data-cols]").forEach(function (b) { b.classList.toggle("on", S.mode !== "livre" && +b.dataset.cols === S.cols); b.disabled = S.mode === "livre"; });
+    $$("[data-papel]").forEach(function (b) { b.classList.toggle("on", b.dataset.papel === S.papel); });
     $("#bLivre").classList.toggle("on", S.mode === "livre");
     $("#bLivreT").textContent = S.mode === "livre" ? "Voltar às colunas" : "Mover à vontade";
   }
@@ -682,6 +694,9 @@
   $$("[data-cols]").forEach(function (b) {
     b.onclick = function () { if (S.cols === +b.dataset.cols) return; marcar(); S.cols = +b.dataset.cols; render(); salvar(); };
   });
+  $$("[data-papel]").forEach(function (b) {
+    b.onclick = function () { if (S.papel === b.dataset.papel) return; marcar(); S.papel = b.dataset.papel; render(); salvar(); };
+  });
   $("#bLivre").onclick = function () {
     marcar();
     if (S.mode === "livre") { S.mode = "colunas"; toast("Voltou para as colunas."); }
@@ -697,7 +712,7 @@
     S = {
       v: 1, name: S.name, logo: S.logo, date: hoje, tag: S.tag,
       num: /\d+/.test(S.num) ? S.num.replace(/\d+/, String(+n + 1)) : "Edição nº 1",
-      title: "", sub: "", foot: hoje + " · " + S.name, cols: S.cols, mode: "colunas",
+      title: "", sub: "", foot: hoje + " · " + S.name, cols: S.cols, mode: "colunas", papel: S.papel,
       arts: [{ id: uid(), col: 0, k: "Destaque", t: "", img: "", b: "" }].concat(S.cols > 1 ? [{ id: uid(), col: 1, k: "", t: "", img: "", b: "" }] : [])
     };
     render(); salvar(true);
@@ -738,7 +753,7 @@
     document.body.classList.add("exportando");
     var fim = function () { document.body.classList.remove("exportando"); };
     return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
-      return htmlToImage.toBlob(page, { pixelRatio: 2, backgroundColor: "#ffffff", width: page.offsetWidth, height: page.offsetHeight, style: { margin: "0", boxShadow: "none" } });
+      return htmlToImage.toBlob(page, { pixelRatio: 2, backgroundColor: (PAPEIS[S.papel] || PAPEIS.creme).papel, width: page.offsetWidth, height: page.offsetHeight, style: { margin: "0", boxShadow: "none" } });
     }).then(function (b) { fim(); return b; }, function (e) { fim(); throw e; });
   }
   function ocupado(btn) { var o = btn.innerHTML; btn.disabled = true; btn.lastChild.textContent = "Aguarde…"; return function () { btn.innerHTML = o; btn.disabled = false; }; }

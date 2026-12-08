@@ -9,7 +9,7 @@ A faixa de botões foi pensada para quem está acostumado com Word e Excel: bot�
 
 - **Editar qualquer texto** clicando nele: nome do jornal, data, frase, número da edição, manchete, subtítulo, matérias e rodapé.
 - **Matérias:** adicionar (**+ Matéria**), duplicar, excluir, subir ou descer na coluna e arrastar pela alça ⠿ para outra coluna.
-- **Colunas:** escolher 1, 2 ou 3 colunas.
+- **Colunas e papel:** escolher 1, 2 ou 3 colunas e a cor do papel (creme, envelhecido ou branco).
 - **Modo livre:** arrastar as matérias para qualquer lugar da página e mudar a largura de cada uma pela borda direita. **Voltar às colunas** retorna ao layout em colunas.
 - **Imagens:** foto no alto de cada matéria e imagens no meio do texto, que podem entrar pelo botão **Imagem**, colando um print com Ctrl+V ou arrastando o arquivo para a matéria. Cada imagem tem três tamanhos: pequena, média e grande. O logo é trocado passando o mouse por cima dele. As imagens grandes são reduzidas sozinhas.
 - **Formatação do texto da matéria:** negrito, itálico, sublinhado, link, lista, justificar e **Quadro**, um bloco destacado como o de "Rotas".
