@@ -7,6 +7,7 @@
   var CHAVE = "chanteclair-jornal:v1";
   var CHAVE_AVISO = "chanteclair-jornal:aviso-ok";
   var LOGO_PADRAO = "assets/logo-chanteclair.png";
+  var TITULO = "assets/titulo-chanteclair-news.png";
   var PAPEIS = {
     creme: { papel: "#f3ecdc", quadro: "#e9dfc8", fioc: "#b9ad93" },
     antigo: { papel: "#e8dcbf", quadro: "#dccdaa", fioc: "#a99b7b" },
@@ -107,7 +108,7 @@
     var o = {
       v: 1,
       // nome antigo em maiúsculas fica ilegível na fonte gótica
-      name: d.name === "THE CHANTECLAIR" || d.name == null ? e.name : txt(d.name, 80),
+      name: e.name,
       logo: srcOk(d.logo) && d.logo ? d.logo : LOGO_PADRAO,
       date: txt(d.date, 120), tag: txt(d.tag, 160), num: txt(d.num, 80),
       title: txt(d.title, 400), sub: txt(d.sub, 600), foot: txt(d.foot, 240),
@@ -195,18 +196,6 @@
     return b;
   }
 
-  // O nome do jornal diminui sozinho até caber na largura da página
-  function ajustarNome() {
-    var h = page.querySelector(".pg-name");
-    if (!h) return;
-    var tam = 64;
-    h.classList.remove("quebra");
-    h.style.fontSize = tam + "px";
-    while (h.scrollWidth > h.clientWidth + 1 && tam > 30) { tam -= 2; h.style.fontSize = tam + "px"; }
-    if (h.scrollWidth > h.clientWidth + 1) h.classList.add("quebra");
-  }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ajustarNome(); });
-
   function render() {
     esconderImgbar();
     page.replaceChildren();
@@ -223,8 +212,11 @@
       pedirImagem(function (url) { marcar(); S.logo = url; render(); salvar(); }, true);
     });
     lw.append(logo, lb);
-    var nome = editavel("h1", "pg-name", "name", "Nome do jornal");
-    nome.textContent = S.name;
+    // O nome do jornal é uma imagem fixa (não é editável)
+    var nome = el("h1", "pg-name");
+    var nomeImg = el("img", "", { alt: "The Chanteclair News" });
+    nomeImg.src = TITULO;
+    nome.append(nomeImg);
     head.append(lw, nome);
 
     var linha = el("div", "pg-line");
@@ -261,7 +253,6 @@
 
     page.append(head, linha, lead, body, foot);
 
-    ajustarNome();
     if (S.mode === "livre") { posicionarLivre(); ajustarAltura(); }
     $$("[data-cols]").forEach(function (b) { b.classList.toggle("on", S.mode !== "livre" && +b.dataset.cols === S.cols); b.disabled = S.mode === "livre"; });
     $$("[data-papel]").forEach(function (b) { b.classList.toggle("on", b.dataset.papel === S.papel); });
@@ -337,7 +328,7 @@
     if (S.mode === "livre") ajustarAltura();
     salvar();
   }
-  page.addEventListener("input", function (e) { if (e.target.classList && e.target.classList.contains("pg-name")) ajustarNome(); registrar(e.target); });
+  page.addEventListener("input", function (e) { registrar(e.target); });
 
   // Títulos e campos de uma linha só: Enter termina a edição
   page.addEventListener("keydown", function (e) {

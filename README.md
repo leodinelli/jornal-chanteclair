@@ -7,7 +7,7 @@ Não tem servidor nem banco de dados: o site inteiro roda no navegador de quem e
 
 A faixa de botões foi pensada para quem está acostumado com Word e Excel: botões grandes, com nome, divididos em Arquivo, Inserir, Texto, Página e Enviar. O manual completo fica em `ajuda.html` (botão **Ajuda**, no canto superior direito).
 
-- **Editar qualquer texto** clicando nele: nome do jornal, data, frase, número da edição, manchete, subtítulo, matérias e rodapé.
+- **Editar qualquer texto** clicando nele (o cabeçalho com o nome "The Chanteclair News" é uma imagem fixa): data, frase, número da edição, manchete, subtítulo, matérias e rodapé.
 - **Matérias:** adicionar (**+ Matéria**), duplicar, excluir, subir ou descer na coluna e arrastar pela alça ⠿ para outra coluna.
 - **Colunas e papel:** escolher 1, 2 ou 3 colunas e a cor do papel (creme, envelhecido ou branco).
 - **Modo livre:** arrastar as matérias para qualquer lugar da página e mudar a largura de cada uma pela borda direita. **Voltar às colunas** retorna ao layout em colunas.
