@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Chanteclair · Editor de edições</title>
+<link rel="icon" href="assets/logo-chanteclair.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fontes" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,400&family=Nunito:ital,wght@0,400;0,600;0,800;0,900;1,400;1,600&display=swap">
+
+<!-- Estilo do JORNAL (também vai junto no "Baixar HTML") -->
+<style id="pagina-css">
+.pg{width:900px;box-sizing:border-box;padding:32px 40px 28px;background:#fff;color:#031d42;font-family:Nunito,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.pg *{box-sizing:border-box}
+.pg-head{border-top:6px solid #031d42;border-bottom:1px solid #031d42;padding:22px 0;display:flex;align-items:center;justify-content:center;gap:36px}
+.pg-logo-w{position:relative;flex-shrink:0}
+.pg-logo{height:84px;width:auto;display:block}
+.pg-name{margin:0;font-family:"Playfair Display",Didot,"Bodoni 72",Georgia,serif;font-size:54px;font-weight:900;letter-spacing:.01em;line-height:1;white-space:nowrap}
+.pg-line{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-bottom:3px solid #031d42;font-family:"Playfair Display",Georgia,serif;font-size:14px;font-style:italic}
+.pg-lead{text-align:center;padding:30px 20px 26px;border-bottom:1px solid #c9d3e6}
+.pg-title{margin:0 auto;max-width:800px;font-size:38px;font-weight:800;line-height:1.15}
+.pg-sub{margin:12px auto 0;max-width:640px;font-size:18px;font-style:italic;line-height:1.45;color:#3d5380}
+.pg-body{position:relative;padding-top:22px}
+.pg-cols{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));align-items:start}
+.col{padding:0 22px;min-height:80px}
+.col:first-child{padding-left:0}
+.col:last-child{padding-right:0}
+.col+.col{border-left:1px solid #c9d3e6;align-self:stretch}
+.art{position:relative;margin-bottom:26px}
+.pg-free .art{position:absolute;margin:0;background:#fff}
+.art-k{border-top:3px solid #f58e2f;padding-top:8px;min-height:11px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;line-height:1.4}
+.art-t{margin:6px 0 12px;font-size:24px;font-weight:800;line-height:1.2}
+.art-fig{position:relative;margin:0 0 14px}
+.art-fig img{width:100%;height:auto;display:block}
+.art-b p{margin:0 0 12px}
+.art-b>:last-child{margin-bottom:0}
+.art-b ul,.art-b ol{margin:0 0 12px;padding-left:22px}
+.art-b a{color:#031d42;font-weight:800}
+.quadro{background:#f2f5fa;padding:14px 16px;margin:0 0 14px;font-size:14px;line-height:1.75;font-weight:600}
+.quadro p{margin:0}
+.quadro-t{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#3d5380;margin-bottom:4px}
+.pg-foot{border-top:3px solid #f58e2f;margin-top:20px;padding-top:10px;text-align:center;font-size:12px;font-style:italic;font-weight:600;color:#3d5380}
+.pg-sub:empty{display:none}
+</style>
+
+<!-- Estilo do EDITOR (não vai para a exportação) -->
+<style>
+:root{--ui:#14171c;--ui2:#1f242c;--uil:#3a414d;--uit:#e9ecf1;--uim:#9aa3b2;--hi:#f58e2f;--navy:#031d42}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#e8e6e1;font-family:Nunito,"Segoe UI",system-ui,sans-serif;color:#14171c;min-height:100vh}
+.tb{position:sticky;top:0;z-index:20;background:var(--ui);color:var(--uit);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.tb-brand{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:17px;letter-spacing:.02em;margin-right:6px;white-space:nowrap}
+.grp{display:flex;align-items:center;gap:4px;padding-left:12px;border-left:1px solid var(--uil)}
+.grp-l{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--uim);margin-right:4px}
+.b{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--uit);font:600 13px Nunito,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
+.b:hover{background:var(--ui2);border-color:var(--uil)}
+.b:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+.b.on{background:var(--hi);color:#14171c}
+.b.p{background:var(--hi);color:#14171c}
+.b.p:hover{background:#ffa24d}
+.b:disabled{opacity:.4;cursor:default;background:transparent}
+.b svg{width:16px;height:16px;flex-shrink:0}
+.st{margin-left:auto;font-size:12px;color:var(--uim);white-space:nowrap}
+.stage{padding:36px 20px 80px;overflow-x:auto}
+.pg{margin:0 auto;box-shadow:0 6px 30px rgba(0,0,0,.12)}
+.dica{max-width:900px;margin:0 auto 14px;font-size:13px;color:#5b6170}
+/* edição */
+[contenteditable]{outline:none;border-radius:2px;transition:box-shadow .12s}
+[contenteditable]:hover{box-shadow:0 0 0 1px rgba(245,142,47,.55)}
+[contenteditable]:focus{box-shadow:0 0 0 2px rgba(245,142,47,.9)}
+[data-ph]:empty::before{content:attr(data-ph);color:#9aa6bd;font-style:italic;font-weight:400;letter-spacing:normal;text-transform:none;font-size:14px}
+.art-k[data-ph]:empty::before{font-size:11px}
+body:not(.exportando) .pg-sub:empty{display:block}
+.no-export{font-family:Nunito,"Segoe UI",sans-serif}
+.art-tools{position:absolute;top:-17px;right:0;display:none;gap:2px;background:var(--ui);border-radius:6px;padding:2px;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.art:hover>.art-tools,.art:focus-within>.art-tools,.art.drag>.art-tools{display:flex}
+.at{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:4px;background:transparent;color:var(--uit);cursor:pointer;padding:0}
+.at:hover{background:var(--uil)}
+.at svg{width:15px;height:15px}
+.at.mv{cursor:grab;touch-action:none}
+.art:hover{outline:1px dashed rgba(3,29,66,.25);outline-offset:6px}
+.art.drag{opacity:.45}
+.pg-free .art.drag{opacity:1;outline:2px solid var(--hi);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.art-rs{display:none;position:absolute;top:0;right:-10px;width:12px;height:100%;cursor:ew-resize;touch-action:none}
+.art-rs::after{content:"";position:absolute;top:50%;left:4px;width:4px;height:36px;margin-top:-18px;border-radius:2px;background:var(--hi)}
+.pg-free .art:hover>.art-rs,.pg-free .art.drag>.art-rs{display:block}
+.fig-tools{position:absolute;left:8px;bottom:8px;display:none;gap:6px}
+.art-fig:hover .fig-tools{display:flex}
+.fig-tools .b,.logo-b{background:rgba(20,23,28,.85);min-height:30px;font-size:12px}
+.logo-b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none}
+.pg-logo-w:hover .logo-b{display:inline-flex}
+.drop{position:absolute;height:4px;border-radius:2px;background:var(--hi);pointer-events:none;z-index:6;display:none}
+.pg-free{background-image:radial-gradient(rgba(3,29,66,.12) 1px,transparent 1px);background-size:20px 20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ui);color:var(--uit);padding:10px 16px;border-radius:8px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:50;display:none;max-width:90vw}
+.toast.show{display:block}
+.toast .b{margin-left:10px;min-height:28px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* exportando: some tudo que é do editor */
+.exportando .no-export,.exportando .drop{display:none!important}
+.exportando *{transition:none!important}
+.exportando [contenteditable]{box-shadow:none!important}
+.exportando [data-ph]:empty::before{content:none}
+.exportando .art{outline:none!important}
+.exportando .pg-free{background-image:none}
+.exportando .pg-sub:empty{display:none}
+@media print{
+  @page{size:A4;margin:8mm}
+  body{background:#fff}
+  .tb,.dica,.toast,.no-export,.drop{display:none!important}
+  .stage{padding:0;overflow:visible}
+  .pg{box-shadow:none;zoom:.8}
+  [contenteditable]{box-shadow:none!important}
+  [data-ph]:empty::before{content:none}
+  .art{outline:none!important}
+  .pg-free{background-image:none}
+  body .pg-sub:empty{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="tb" role="toolbar" aria-label="Ferramentas do jornal">
+  <span class="tb-brand">The Chanteclair</span>
+
+  <div class="grp">
+    <span class="grp-l">Edição</span>
+    <button class="b" id="bNova" type="button">Nova</button>
+    <button class="b" id="bAbrir" type="button" title="Abrir uma edição salva (.json)">Abrir</button>
+    <button class="b" id="bSalvar" type="button" title="Salvar a edição como arquivo (.json) para editar depois">Salvar arquivo</button>
+    <button class="b" id="bDesfazer" type="button" title="Desfazer a última mudança de layout" disabled>Desfazer</button>
+  </div>
+
+  <div class="grp">
+    <span class="grp-l">Layout</span>
+    <button class="b" id="bAdd" type="button">+ Matéria</button>
+    <button class="b" data-cols="1" type="button" aria-label="1 coluna">1</button>
+    <button class="b" data-cols="2" type="button" aria-label="2 colunas">2</button>
+    <button class="b" data-cols="3" type="button" aria-label="3 colunas">3</button>
+    <button class="b" id="bLivre" type="button" title="Arrastar as matérias para qualquer lugar da página">Modo livre</button>
+  </div>
+
+  <div class="grp" id="fmt">
+    <span class="grp-l">Texto</span>
+    <button class="b" data-cmd="bold" type="button" aria-label="Negrito"><b>N</b></button>
+    <button class="b" data-cmd="italic" type="button" aria-label="Itálico"><i>I</i></button>
+    <button class="b" data-cmd="underline" type="button" aria-label="Sublinhado"><u>S</u></button>
+    <button class="b" data-cmd="link" type="button">Link</button>
+    <button class="b" data-cmd="insertUnorderedList" type="button">Lista</button>
+    <button class="b" data-cmd="justifyFull" type="button" title="Texto justificado">Justificar</button>
+    <button class="b" data-cmd="justifyLeft" type="button" title="Alinhar à esquerda">Esquerda</button>
+    <button class="b" data-cmd="quadro" type="button" title="Inserir um quadro destacado (ex.: lista de rotas)">Quadro</button>
+    <button class="b" data-cmd="removeFormat" type="button" title="Limpar formatação">Limpar</button>
+  </div>
+
+  <div class="grp">
+    <span class="grp-l">Exportar</span>
+    <button class="b p" id="bCopiar" type="button">Copiar imagem</button>
+    <button class="b" id="bPng" type="button">PNG</button>
+    <button class="b" id="bHtml" type="button">HTML</button>
+    <button class="b" id="bPdf" type="button">PDF / Imprimir</button>
+  </div>
+
+  <span class="st" id="status" aria-live="polite"></span>
+</div>
+
+<main class="stage">
+  <p class="dica no-export">Clique em qualquer texto para editar. Passe o mouse numa matéria para mover, trocar a ordem, pôr imagem ou excluir. Tudo fica salvo neste navegador automaticamente.</p>
+  <article class="pg" id="page" aria-label="Página do jornal"></article>
+</main>
+
+<input type="file" id="fImg" accept="image/*" class="vh" tabindex="-1" aria-hidden="true">
+<input type="file" id="fJson" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true">
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/vendor/html-to-image.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
