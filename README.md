@@ -5,17 +5,18 @@ Não tem servidor nem banco de dados: o site inteiro roda no navegador de quem e
 
 ## O que dá para fazer
 
+A faixa de botões foi pensada para quem está acostumado com Word e Excel: botões grandes, com nome, divididos em Arquivo, Inserir, Texto, Página e Enviar. O manual completo fica em `ajuda.html` (botão **Ajuda**, no canto superior direito).
+
 - **Editar qualquer texto** clicando nele: nome do jornal, data, frase, número da edição, manchete, subtítulo, matérias e rodapé.
 - **Matérias:** adicionar (**+ Matéria**), duplicar, excluir, subir ou descer na coluna e arrastar pela alça ⠿ para outra coluna.
 - **Colunas:** escolher 1, 2 ou 3 colunas.
 - **Modo livre:** arrastar as matérias para qualquer lugar da página e mudar a largura de cada uma pela borda direita. **Voltar às colunas** retorna ao layout em colunas.
-- **Imagens:** pôr, trocar ou remover a foto de cada matéria e trocar o logo passando o mouse por cima dele. As imagens grandes são reduzidas sozinhas.
+- **Imagens:** foto no alto de cada matéria e imagens no meio do texto, que podem entrar pelo botão **Imagem**, colando um print com Ctrl+V ou arrastando o arquivo para a matéria. Cada imagem tem três tamanhos: pequena, média e grande. O logo é trocado passando o mouse por cima dele. As imagens grandes são reduzidas sozinhas.
 - **Formatação do texto da matéria:** negrito, itálico, sublinhado, link, lista, justificar e **Quadro**, um bloco destacado como o de "Rotas".
 - **Desfazer** (ou Ctrl+Z fora do texto) volta a última mudança de layout.
 - **Exportar:**
-  - **Copiar imagem**: copia a página pronta para colar (Ctrl+V) no e-mail ou no SharePoint.
-  - **PNG**: baixa a imagem.
-  - **HTML**: baixa uma página única com as imagens embutidas.
+  - **Copiar para o e-mail**: copia a página pronta para colar (Ctrl+V) no e-mail ou no SharePoint.
+  - **Baixar imagem**: baixa a imagem em PNG.
   - **PDF / Imprimir**: abre a impressão do navegador; escolha "Salvar como PDF".
 
 ### Onde fica salvo
@@ -46,6 +47,8 @@ Para atualizar o site depois, basta enviar os arquivos alterados para o reposit�
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | A página do editor e o estilo do jornal |
+| `ajuda.html` | Manual de uso, com prints e contato (botão **Ajuda** no editor) |
+| `assets/ajuda/` | Prints usados no manual |
 | `app.js` | O funcionamento do editor |
 | `assets/logo-chanteclair.png` | Logo do cabeçalho. Para usar o logo original, troque por outro arquivo com o **mesmo nome** |
 | `assets/exemplo-aviao.png` | Foto da edição de exemplo |

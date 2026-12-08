@@ -1,10 +1,11 @@
-/* The Chanteclair · editor de edições
-   Site estático: tudo roda no navegador. A edição fica salva no localStorage
-   e pode ser salva/aberta como arquivo .json. */
+/* The Chanteclair · editor do jornal
+   Site estático: tudo roda no navegador. A edição fica salva no navegador
+   (localStorage) e pode ser guardada/aberta como arquivo .json. */
 (function () {
   "use strict";
 
   var CHAVE = "chanteclair-jornal:v1";
+  var CHAVE_AVISO = "chanteclair-jornal:aviso-ok";
   var LOGO_PADRAO = "assets/logo-chanteclair.png";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -12,25 +13,26 @@
   /* ---------- ícones ---------- */
   var IC = {
     mv: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
-    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
-    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>',
     img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/></svg>',
     dup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
-    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
   };
 
   /* ---------- edição de exemplo ---------- */
   function exemplo() {
     return {
       v: 1,
-      name: "THE CHANTECLAIR",
+      name: "The Chanteclair News",
       logo: LOGO_PADRAO,
       date: "7 de dezembro de 2026",
       tag: "Notícias da Chanteclair",
       num: "Edição nº 1",
       title: "Nova companhia aérea parceira Air Uniqon e destaque para a Myanmar Airways",
       sub: "",
-      foot: "7 de dezembro de 2026 · THE CHANTECLAIR",
+      foot: "7 de dezembro de 2026 · The Chanteclair News",
       cols: 2,
       mode: "colunas",
       arts: [
@@ -41,31 +43,36 @@
       ]
     };
   }
-
-  function novaMateria(col) {
-    return { id: uid(), col: col || 0, k: "", t: "", img: "", b: "" };
-  }
-
+  function novaMateria(col) { return { id: uid(), col: col || 0, k: "", t: "", img: "", b: "" }; }
   function uid() { return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   /* ---------- limpeza de HTML (só o que o jornal usa) ---------- */
-  var TAGS = { P: 1, BR: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, A: 1, UL: 1, OL: 1, LI: 1, DIV: 1 };
+  var TAGS = { P: 1, BR: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, A: 1, UL: 1, OL: 1, LI: 1, DIV: 1, IMG: 1 };
+  var TAMANHOS = { "33%": 1, "50%": 1, "100%": 1 };
   function limparHtml(html) {
     var doc = new DOMParser().parseFromString("<body>" + (html || "") + "</body>", "text/html");
     (function walk(node) {
       $$(":scope > *", node).forEach(function (el) {
         var tag = el.tagName;
         if (!TAGS[tag]) {
-          if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|svg|SVG|TEMPLATE|LINK|META)$/.test(tag)) { el.remove(); return; }
+          if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|TEMPLATE|LINK|META|svg)$/.test(tag)) { el.remove(); return; }
           walk(el);
           while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el);
           el.remove();
           return;
         }
         var align = (el.style && el.style.textAlign) || "";
+        var largura = (el.style && el.style.width) || "";
         var cls = el.getAttribute("class") || "";
         var href = el.getAttribute("href");
+        var src = el.getAttribute("src");
         Array.prototype.slice.call(el.attributes).forEach(function (a) { el.removeAttribute(a.name); });
+        if (tag === "IMG") {
+          if (!src || !srcOk(src)) { el.remove(); return; }
+          el.setAttribute("src", src); el.setAttribute("alt", "");
+          if (TAMANHOS[largura]) el.style.width = largura;
+          return;
+        }
         if (tag === "DIV") {
           if (cls === "quadro" || cls === "quadro-t") el.setAttribute("class", cls);
           else {
@@ -93,7 +100,8 @@
     if (!d || typeof d !== "object") return e;
     var o = {
       v: 1,
-      name: txt(d.name != null ? d.name : e.name, 80),
+      // nome antigo em maiúsculas fica ilegível na fonte gótica
+      name: d.name === "THE CHANTECLAIR" || d.name == null ? e.name : txt(d.name, 80),
       logo: srcOk(d.logo) && d.logo ? d.logo : LOGO_PADRAO,
       date: txt(d.date, 120), tag: txt(d.tag, 160), num: txt(d.num, 80),
       title: txt(d.title, 400), sub: txt(d.sub, 600), foot: txt(d.foot, 240),
@@ -108,9 +116,9 @@
         col: Math.max(0, Math.min(2, Math.floor(+a.col) || 0)),
         k: txt(a.k, 80), t: txt(a.t, 300),
         img: srcOk(a.img) ? a.img : "",
-        b: limparHtml(String(a.b || "").slice(0, 60000))
+        b: limparHtml(String(a.b || "").slice(0, 8000000))
       };
-      if (isFinite(+a.x) && isFinite(+a.y) && isFinite(+a.w) && a.x !== null) { m.x = +a.x; m.y = +a.y; m.w = +a.w; }
+      if (a.x != null && isFinite(+a.x) && isFinite(+a.y) && isFinite(+a.w)) { m.x = +a.x; m.y = +a.y; m.w = +a.w; }
       o.arts.push(m);
     });
     return o;
@@ -118,19 +126,17 @@
 
   /* ---------- estado, salvamento e desfazer ---------- */
   var S;
-  try { S = normalizar(JSON.parse(localStorage.getItem(CHAVE))); if (!localStorage.getItem(CHAVE)) S = exemplo(); }
+  try { var bruto = localStorage.getItem(CHAVE); S = bruto ? normalizar(JSON.parse(bruto)) : exemplo(); }
   catch (e) { S = exemplo(); }
 
   var historico = [];
   function marcar() {
     historico.push(JSON.stringify(S));
     if (historico.length > 40) historico.shift();
-    $("#bDesfazer").disabled = false;
   }
   function desfazer() {
-    if (!historico.length) return;
+    if (!historico.length) { toast("Não há mais nada para desfazer."); return; }
     S = JSON.parse(historico.pop());
-    $("#bDesfazer").disabled = !historico.length;
     render(); salvar();
   }
 
@@ -138,26 +144,26 @@
   function salvar(agora) {
     clearTimeout(tSalvar);
     var f = function () {
-      try { localStorage.setItem(CHAVE, JSON.stringify(S)); status("Salvo neste navegador"); }
-      catch (e) { status("Não coube no navegador (imagens grandes). Use “Salvar arquivo”.", true); }
+      try { localStorage.setItem(CHAVE, JSON.stringify(S)); status("Tudo salvo", true); }
+      catch (e) { status("Não coube no navegador: use “Salvar no computador”"); toast("As imagens estão grandes demais para guardar no navegador. Clique em “Salvar no computador” para não perder o trabalho."); }
     };
     if (agora) f(); else { status("Salvando…"); tSalvar = setTimeout(f, 400); }
   }
-  function status(t, erro) { var s = $("#status"); s.textContent = t; s.style.color = erro ? "#ff9b8a" : ""; }
+  function status(t, ok) { $("#status").innerHTML = (ok ? IC.ok : "") + "<span></span>"; $("#status span").textContent = t; }
 
   var tToast = null;
   function toast(t, acao) {
     var el = $("#toast");
-    el.textContent = t;
+    el.replaceChildren(document.createTextNode(t));
     if (acao) {
       var b = document.createElement("button");
-      b.className = "b p"; b.type = "button"; b.textContent = acao.label;
+      b.className = "bp"; b.type = "button"; b.textContent = acao.label;
       b.onclick = function () { el.classList.remove("show"); acao.fn(); };
       el.appendChild(b);
     }
     el.classList.add("show");
     clearTimeout(tToast);
-    tToast = setTimeout(function () { el.classList.remove("show"); }, acao ? 7000 : 3500);
+    tToast = setTimeout(function () { el.classList.remove("show"); }, acao ? 8000 : 5000);
   }
 
   /* ---------- montar a página ---------- */
@@ -174,18 +180,37 @@
     e.dataset[daMateria ? "a" : "f"] = campo;
     return e;
   }
+  function botao(cls, ic, texto, titulo, fn) {
+    var b = el("button", cls, { type: "button", title: titulo || texto });
+    b.innerHTML = (ic ? IC[ic] : "") + "<span></span>";
+    b.lastChild.textContent = texto;
+    if (fn) b.onclick = fn;
+    return b;
+  }
+
+  // O nome do jornal diminui sozinho até caber na largura da página
+  function ajustarNome() {
+    var h = page.querySelector(".pg-name");
+    if (!h) return;
+    var tam = 64;
+    h.classList.remove("quebra");
+    h.style.fontSize = tam + "px";
+    while (h.scrollWidth > h.clientWidth + 1 && tam > 30) { tam -= 2; h.style.fontSize = tam + "px"; }
+    if (h.scrollWidth > h.clientWidth + 1) h.classList.add("quebra");
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ajustarNome(); });
 
   function render() {
+    esconderImgbar();
     page.replaceChildren();
 
-    /* cabeçalho */
     var head = el("header", "pg-head");
     var lw = el("div", "pg-logo-w");
     var logo = el("img", "pg-logo", { alt: "Chanteclair by Flytour" });
     logo.src = S.logo || LOGO_PADRAO;
-    var lb = el("button", "b logo-b no-export", { type: "button" });
-    lb.textContent = "Trocar logo";
-    lb.onclick = function () { pedirImagem(function (url) { marcar(); S.logo = url; render(); salvar(); }, true); };
+    var lb = botao("at logo-b no-export", "img", "Trocar logo", "Trocar o logo do jornal", function () {
+      pedirImagem(function (url) { marcar(); S.logo = url; render(); salvar(); }, true);
+    });
     lw.append(logo, lb);
     var nome = editavel("h1", "pg-name", "name", "Nome do jornal");
     nome.textContent = S.name;
@@ -197,13 +222,12 @@
     });
 
     var lead = el("div", "pg-lead");
-    var tt = editavel("h2", "pg-title", "title", "Manchete da edição");
+    var tt = editavel("h2", "pg-title", "title", "Clique aqui e escreva a manchete");
     tt.textContent = S.title;
-    var sub = editavel("p", "pg-sub", "sub", "Subtítulo (opcional — some se ficar vazio)");
+    var sub = editavel("p", "pg-sub", "sub", "Subtítulo (se não quiser, deixe em branco que ele some)");
     sub.textContent = S.sub;
     lead.append(tt, sub);
 
-    /* corpo */
     var body = el("div", "pg-body");
     body.id = "corpo";
     if (S.mode === "livre") {
@@ -218,7 +242,7 @@
         body.append(col);
       }
     }
-    var drop = el("div", "drop no-export"); drop.id = "drop";
+    var drop = el("span", "drop no-export"); drop.id = "drop";
     body.append(drop);
 
     var foot = editavel("footer", "pg-foot", "foot", "Rodapé");
@@ -226,44 +250,40 @@
 
     page.append(head, linha, lead, body, foot);
 
+    ajustarNome();
     if (S.mode === "livre") { posicionarLivre(); ajustarAltura(); }
     $$("[data-cols]").forEach(function (b) { b.classList.toggle("on", S.mode !== "livre" && +b.dataset.cols === S.cols); b.disabled = S.mode === "livre"; });
     $("#bLivre").classList.toggle("on", S.mode === "livre");
-    $("#bLivre").textContent = S.mode === "livre" ? "Voltar às colunas" : "Modo livre";
+    $("#bLivreT").textContent = S.mode === "livre" ? "Voltar às colunas" : "Mover à vontade";
   }
 
   function materia(a) {
     var s = el("section", "art"); s.dataset.id = a.id;
 
     var tools = el("div", "art-tools no-export");
-    function bt(ic, label, fn, cls) {
-      var b = el("button", "at" + (cls ? " " + cls : ""), { type: "button", "aria-label": label, title: label });
-      b.innerHTML = IC[ic];
-      if (fn) b.onclick = fn;
-      tools.append(b); return b;
-    }
-    var mv = bt("mv", "Arrastar para mover", null, "mv");
+    var mv = botao("at mv", "mv", "Mover", "Segure e arraste para mudar a matéria de lugar");
     mv.addEventListener("pointerdown", function (e) { iniciarArraste(e, a, s); });
+    tools.append(mv);
     if (S.mode !== "livre") {
-      bt("up", "Subir", function () { mover(a, -1); });
-      bt("down", "Descer", function () { mover(a, 1); });
+      tools.append(botao("at", "up", "Subir", "Passar esta matéria para cima", function () { mover(a, -1); }));
+      tools.append(botao("at", "down", "Descer", "Passar esta matéria para baixo", function () { mover(a, 1); }));
     }
-    bt("img", a.img ? "Trocar imagem" : "Adicionar imagem", function () {
+    tools.append(botao("at", "img", a.img ? "Trocar foto" : "Pôr foto", "Foto grande no alto da matéria", function () {
       pedirImagem(function (url) { marcar(); a.img = url; render(); salvar(); });
-    });
-    bt("dup", "Duplicar matéria", function () {
+    }));
+    tools.append(botao("at", "dup", "Duplicar", "Fazer uma cópia desta matéria", function () {
       marcar();
       var c = JSON.parse(JSON.stringify(a)); c.id = uid();
       if (c.x != null) { c.x = Math.min(c.x + 20, 820 - c.w); c.y += 20; }
       S.arts.splice(S.arts.indexOf(a) + 1, 0, c); render(); salvar();
-    });
-    bt("del", "Excluir matéria", function () {
+    }));
+    tools.append(botao("at del", "del", "Apagar", "Apagar esta matéria", function () {
       marcar(); S.arts.splice(S.arts.indexOf(a), 1); render(); salvar();
-      toast("Matéria excluída.", { label: "Desfazer", fn: desfazer });
-    });
+      toast("Matéria apagada.", { label: "Desfazer", fn: desfazer });
+    }));
     s.append(tools);
 
-    var k = editavel("div", "art-k", "k", "Categoria", true); k.textContent = a.k;
+    var k = editavel("div", "art-k", "k", "Categoria (ex.: Destaque)", true); k.textContent = a.k;
     var t = editavel("h3", "art-t", "t", "Título da matéria", true); t.textContent = a.t;
     s.append(k, t);
 
@@ -272,20 +292,18 @@
       var im = el("img", "", { alt: "" }); im.src = a.img;
       im.addEventListener("load", ajustarAltura);
       var ft = el("div", "fig-tools no-export");
-      var tr = el("button", "b", { type: "button" }); tr.textContent = "Trocar";
-      tr.onclick = function () { pedirImagem(function (url) { marcar(); a.img = url; render(); salvar(); }); };
-      var rm = el("button", "b", { type: "button" }); rm.textContent = "Remover imagem";
-      rm.onclick = function () { marcar(); a.img = ""; render(); salvar(); };
-      ft.append(tr, rm);
+      ft.append(botao("at", "img", "Trocar foto", "", function () { pedirImagem(function (url) { marcar(); a.img = url; render(); salvar(); }); }));
+      ft.append(botao("at del", "del", "Tirar foto", "", function () { marcar(); a.img = ""; render(); salvar(); }));
       fig.append(im, ft);
       s.append(fig);
     }
 
-    var b = editavel("div", "art-b", "b", "Texto da matéria. Enter cria um novo parágrafo.", true);
+    var b = editavel("div", "art-b", "b", "Escreva o texto da matéria aqui. Aperte Enter para começar outro parágrafo.", true);
     b.innerHTML = a.b;
+    $$("img", b).forEach(function (i) { i.addEventListener("load", ajustarAltura); });
     s.append(b);
 
-    var rs = el("div", "art-rs no-export", { title: "Arraste para mudar a largura" });
+    var rs = el("div", "art-rs no-export", { title: "Arraste para deixar a matéria mais larga ou mais estreita" });
     rs.addEventListener("pointerdown", function (e) { iniciarLargura(e, a, s); });
     s.append(rs);
     return s;
@@ -294,8 +312,8 @@
   /* ---------- edição de texto ---------- */
   try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
 
-  page.addEventListener("input", function (e) {
-    var t = e.target;
+  function registrar(t) {
+    if (!t || !t.dataset) return;
     if (t.dataset.f) S[t.dataset.f] = t.textContent;
     else if (t.dataset.a) {
       var art = t.closest(".art");
@@ -306,19 +324,62 @@
     } else return;
     if (S.mode === "livre") ajustarAltura();
     salvar();
-  });
-  // Títulos e campos de uma linha: Enter não quebra linha
+  }
+  page.addEventListener("input", function (e) { if (e.target.classList && e.target.classList.contains("pg-name")) ajustarNome(); registrar(e.target); });
+
+  // Títulos e campos de uma linha só: Enter termina a edição
   page.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.isContentEditable && !e.target.closest(".art-b")) { e.preventDefault(); e.target.blur(); }
   });
-  // Colar sempre como texto simples (evita lixo de formatação do Word/Outlook)
+
+  // Colar: imagem (print) entra como imagem; texto entra sem a formatação do Word/Outlook
   page.addEventListener("paste", function (e) {
-    if (!e.target.closest || !e.target.closest("[contenteditable]")) return;
+    var alvo = e.target.closest && e.target.closest("[contenteditable]");
+    if (!alvo) return;
+    var dados = e.clipboardData || window.clipboardData;
+    var arquivo = null;
+    if (dados && dados.items) for (var i = 0; i < dados.items.length; i++) {
+      if (dados.items[i].kind === "file" && /^image\//.test(dados.items[i].type)) { arquivo = dados.items[i].getAsFile(); break; }
+    }
     e.preventDefault();
-    var texto = (e.clipboardData || window.clipboardData).getData("text/plain") || "";
-    if (!e.target.closest(".art-b")) texto = texto.replace(/\s*\n\s*/g, " ");
+    if (arquivo) {
+      if (!alvo.classList.contains("art-b")) { toast("Para colar uma imagem, clique antes dentro do texto de uma matéria."); return; }
+      var faixa = cursorAtual();
+      reduzir(arquivo, false).then(function (url) { inserirImagem(url, faixa); });
+      return;
+    }
+    var texto = (dados && dados.getData("text/plain")) || "";
+    if (!alvo.classList.contains("art-b")) texto = texto.replace(/\s*\n\s*/g, " ");
     document.execCommand("insertText", false, texto);
   });
+
+  // Lembra onde o cursor estava no texto (o botão "Imagem" abre uma janela e o cursor se perde)
+  var ultimoCursor = null;
+  document.addEventListener("selectionchange", function () {
+    var sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    var n = sel.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement);
+    if (n && n.closest && n.closest(".art-b")) ultimoCursor = sel.getRangeAt(0).cloneRange();
+  });
+  function cursorAtual() {
+    var sel = window.getSelection();
+    if (sel.rangeCount) {
+      var n = sel.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement);
+      if (n && n.closest && n.closest(".art-b")) return sel.getRangeAt(0).cloneRange();
+    }
+    return ultimoCursor && document.contains(ultimoCursor.startContainer) ? ultimoCursor : null;
+  }
+  function inserirImagem(url, faixa) {
+    if (!faixa || !document.contains(faixa.startContainer)) return false;
+    var caixa = faixa.startContainer.nodeType === 1 ? faixa.startContainer : faixa.startContainer.parentElement;
+    caixa = caixa.closest(".art-b");
+    if (!caixa) return false;
+    caixa.focus();
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(faixa);
+    document.execCommand("insertHTML", false, '<img src="' + url + '" alt="" style="width: 100%;"><p><br></p>');
+    registrar(caixa);
+    return true;
+  }
 
   function campoTextoAtivo() {
     var sel = window.getSelection();
@@ -328,19 +389,20 @@
     return n && n.closest ? n.closest(".art-b") : null;
   }
 
-  $$("#fmt [data-cmd]").forEach(function (b) {
+  $$("[data-cmd]").forEach(function (b) {
     b.addEventListener("mousedown", function (e) { e.preventDefault(); });
     b.addEventListener("click", function () {
       var alvo = campoTextoAtivo();
-      if (!alvo) { toast("Clique dentro do texto de uma matéria primeiro."); return; }
+      if (!alvo) { toast("Primeiro clique dentro do texto de uma matéria (e selecione as palavras, se for formatar)."); return; }
       var cmd = b.dataset.cmd;
       if (cmd === "link") {
-        var url = prompt("Endereço do link (https://…):", "https://");
+        if (window.getSelection().isCollapsed) { toast("Selecione com o mouse as palavras que vão virar link."); return; }
+        var url = prompt("Cole aqui o endereço do link (por exemplo, www.flytour.com.br):", "");
         if (!url) return;
-        if (!/^(https?:|mailto:)/i.test(url)) url = "https://" + url;
+        url = url.trim();
+        if (!/^(https?:|mailto:)/i.test(url)) url = (/@/.test(url) && !/\//.test(url) ? "mailto:" : "https://") + url;
         document.execCommand("createLink", false, url);
       } else if (cmd === "quadro") {
-        // se o cursor estiver dentro de um quadro, o novo entra logo depois dele
         var sel = window.getSelection(), n = sel.anchorNode;
         n = n && (n.nodeType === 1 ? n : n.parentElement);
         var q = n && n.closest(".quadro");
@@ -349,7 +411,7 @@
       } else {
         document.execCommand(cmd, false, null);
       }
-      alvo.dispatchEvent(new Event("input", { bubbles: true }));
+      registrar(alvo);
     });
   });
 
@@ -359,10 +421,10 @@
   fImg.addEventListener("change", function () {
     var f = fImg.files && fImg.files[0];
     if (!f || !cbImg) return;
-    if (!/^image\//.test(f.type)) { toast("Escolha um arquivo de imagem."); return; }
-    reduzir(f, imgPng || f.type === "image/png" && f.size < 400000).then(cbImg).catch(function () { toast("Não foi possível ler essa imagem."); });
+    if (!/^image\//.test(f.type)) { toast("Esse arquivo não é uma imagem. Escolha uma foto (JPG ou PNG)."); return; }
+    reduzir(f, imgPng || (f.type === "image/png" && f.size < 400000)).then(cbImg).catch(function () { toast("Não consegui abrir essa imagem. Tente outra."); });
   });
-  // Diminui a imagem para no máximo 1600 px de largura, para caber no navegador e exportar rápido
+  // Diminui a imagem para no máximo 1600 px de largura
   function reduzir(file, png) {
     return new Promise(function (ok, erro) {
       var r = new FileReader();
@@ -385,6 +447,70 @@
     });
   }
 
+  // Botão "Imagem": coloca a imagem onde está o cursor (como no Word)
+  $("#bImg").addEventListener("mousedown", function (e) { e.preventDefault(); });
+  $("#bImg").onclick = function () {
+    var faixa = cursorAtual();
+    if (!faixa) { toast("Clique primeiro dentro do texto de uma matéria, no lugar onde a imagem deve entrar."); return; }
+    pedirImagem(function (url) {
+      if (!inserirImagem(url, faixa)) toast("Não encontrei o lugar da imagem. Clique no texto e tente de novo.");
+    });
+  };
+
+  // Clicar numa imagem do texto mostra os tamanhos
+  var imgbar = $("#imgbar"), imgSel = null;
+  function esconderImgbar() { if (imgSel) imgSel.classList.remove("sel"); imgSel = null; imgbar.classList.remove("show"); }
+  page.addEventListener("click", function (e) {
+    var im = e.target.closest && e.target.closest(".art-b img");
+    if (!im) { esconderImgbar(); return; }
+    esconderImgbar();
+    imgSel = im; im.classList.add("sel");
+    var r = im.getBoundingClientRect();
+    imgbar.style.left = (r.left + window.scrollX + 6) + "px";
+    imgbar.style.top = (r.top + window.scrollY + 6) + "px";
+    imgbar.classList.add("show");
+  });
+  $$("[data-tam]", imgbar).forEach(function (b) {
+    b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    b.onclick = function () {
+      if (!imgSel) return;
+      var caixa = imgSel.closest(".art-b");
+      if (b.dataset.tam === "x") imgSel.remove(); else imgSel.style.width = b.dataset.tam;
+      esconderImgbar();
+      registrar(caixa);
+    };
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!imgSel) return;
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); var c = imgSel.closest(".art-b"); imgSel.remove(); esconderImgbar(); registrar(c); }
+    else if (e.key === "Escape") esconderImgbar();
+  });
+
+  // Arrastar uma foto do computador para cima de uma matéria
+  page.addEventListener("dragover", function (e) {
+    var art = e.target.closest && e.target.closest(".art");
+    if (!art || !e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types, "Files") < 0) return;
+    e.preventDefault();
+    $$(".art.solta").forEach(function (n) { if (n !== art) n.classList.remove("solta"); });
+    art.classList.add("solta");
+  });
+  page.addEventListener("dragleave", function (e) { if (e.target.classList && e.target.classList.contains("art")) e.target.classList.remove("solta"); });
+  page.addEventListener("drop", function (e) {
+    $$(".art.solta").forEach(function (n) { n.classList.remove("solta"); });
+    var art = e.target.closest && e.target.closest(".art");
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!art || !f) return;
+    e.preventDefault();
+    if (!/^image\//.test(f.type)) { toast("Só dá para soltar imagens aqui."); return; }
+    var a = acharMateria(art.dataset.id);
+    var faixa = null;
+    if (e.target.closest(".art-b") && document.caretRangeFromPoint) faixa = document.caretRangeFromPoint(e.clientX, e.clientY);
+    reduzir(f, false).then(function (url) {
+      if (faixa && inserirImagem(url, faixa)) return;
+      marcar(); a.img = url; render(); salvar();
+    });
+  });
+
   /* ---------- organizar matérias ---------- */
   function acharMateria(id) { for (var i = 0; i < S.arts.length; i++) if (S.arts[i].id === id) return S.arts[i]; return null; }
   function naColuna(c) { return S.arts.filter(function (a) { return Math.min(a.col, S.cols - 1) === c; }); }
@@ -392,7 +518,7 @@
   function mover(a, dir) {
     var lista = naColuna(Math.min(a.col, S.cols - 1));
     var i = lista.indexOf(a), j = i + dir;
-    if (j < 0 || j >= lista.length) return;
+    if (j < 0 || j >= lista.length) { toast(dir < 0 ? "Esta matéria já é a primeira da coluna." : "Esta matéria já é a última da coluna."); return; }
     marcar();
     var outro = lista[j];
     var ia = S.arts.indexOf(a), io = S.arts.indexOf(outro);
@@ -408,7 +534,7 @@
       var corpo = $("#corpo");
       m.x = 0; m.w = 388; m.y = Math.max(0, corpo.offsetHeight - 10);
     } else {
-      // vai para a coluna mais curta
+      // entra na coluna mais curta
       var menor = 0, best = Infinity;
       $$(".col", page).forEach(function (c, i) {
         var h = 0; $$(".art", c).forEach(function (x) { h += x.offsetHeight; });
@@ -420,6 +546,7 @@
     render(); salvar();
     var novo = page.querySelector('.art[data-id="' + m.id + '"] .art-t');
     if (novo) { novo.focus(); novo.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    toast("Matéria nova criada. Escreva o título e depois o texto.");
   }
 
   /* arrastar no modo colunas: escolhe coluna e posição */
@@ -456,7 +583,7 @@
       drop.style.display = "none";
       s.classList.remove("drag");
       if (!destino) return;
-      historico.push(antes); $("#bDesfazer").disabled = false;
+      historico.push(antes);
       S.arts.splice(S.arts.indexOf(a), 1);
       a.col = destino.col;
       if (destino.antes) S.arts.splice(S.arts.indexOf(acharMateria(destino.antes)), 0, a);
@@ -472,7 +599,7 @@
     alvo.addEventListener("pointercancel", up);
   }
 
-  /* ---------- modo livre ---------- */
+  /* ---------- mover à vontade (modo livre) ---------- */
   var GRADE = 10;
   function largCorpo() { var c = $("#corpo"); return c ? c.clientWidth : 820; }
   function posicionarLivre() {
@@ -480,6 +607,7 @@
       var n = page.querySelector('.art[data-id="' + a.id + '"]');
       if (!n) return;
       n.style.left = a.x + "px"; n.style.top = a.y + "px"; n.style.width = a.w + "px";
+      n.classList.toggle("dir", a.x + 540 > 820);
     });
   }
   function ajustarAltura() {
@@ -490,7 +618,6 @@
     corpo.style.height = (h + 20) + "px";
   }
   function medirColunas() {
-    // Antes de ir para o modo livre, guarda onde cada matéria está nas colunas
     var corpo = $("#corpo"), cr = corpo.getBoundingClientRect();
     S.arts.forEach(function (a) {
       if (a.x != null) return;
@@ -516,9 +643,8 @@
       alvo.removeEventListener("pointermove", mv); alvo.removeEventListener("pointerup", up); alvo.removeEventListener("pointercancel", up);
       s.classList.remove("drag"); s.style.zIndex = "";
       if (mexeu) {
-        historico.push(antes); $("#bDesfazer").disabled = false;
-        // a matéria arrastada vai para a frente das outras
-        S.arts.splice(S.arts.indexOf(a), 1); S.arts.push(a);
+        historico.push(antes);
+        S.arts.splice(S.arts.indexOf(a), 1); S.arts.push(a);   // a matéria arrastada fica por cima
         render(); salvar();
       }
     }
@@ -538,38 +664,45 @@
     function up() {
       alvo.removeEventListener("pointermove", mv); alvo.removeEventListener("pointerup", up); alvo.removeEventListener("pointercancel", up);
       s.classList.remove("drag");
-      if (mexeu) { historico.push(antes); $("#bDesfazer").disabled = false; salvar(); }
+      if (mexeu) { historico.push(antes); salvar(); }
     }
     alvo.addEventListener("pointermove", mv); alvo.addEventListener("pointerup", up); alvo.addEventListener("pointercancel", up);
   }
   if (window.ResizeObserver) new ResizeObserver(function () { ajustarAltura(); }).observe(page);
 
-  /* ---------- botões da barra ---------- */
+  /* ---------- botões da faixa ---------- */
   $("#bAdd").onclick = adicionar;
-  $("#bDesfazer").onclick = desfazer;
+  $("#bDesfazer").addEventListener("mousedown", function (e) { e.preventDefault(); });
+  $("#bDesfazer").onclick = function () {
+    // dentro de um texto, desfaz a digitação; fora, desfaz a última mudança de página
+    var a = document.activeElement;
+    if (a && a.isContentEditable && document.queryCommandEnabled("undo")) { document.execCommand("undo"); registrar(a); }
+    else desfazer();
+  };
   $$("[data-cols]").forEach(function (b) {
     b.onclick = function () { if (S.cols === +b.dataset.cols) return; marcar(); S.cols = +b.dataset.cols; render(); salvar(); };
   });
   $("#bLivre").onclick = function () {
     marcar();
-    if (S.mode === "livre") { S.mode = "colunas"; }
-    else { medirColunas(); S.mode = "livre"; toast("Modo livre: arraste pela alça ⠿ e mude a largura pela borda direita."); }
+    if (S.mode === "livre") { S.mode = "colunas"; toast("Voltou para as colunas."); }
+    else { medirColunas(); S.mode = "livre"; toast("Agora segure o botão “Mover” de uma matéria e arraste para onde quiser."); }
     render(); salvar();
   };
 
   $("#bNova").onclick = function () {
-    if (!confirm("Começar uma edição nova? A atual some deste navegador (salve o arquivo antes, se quiser guardar).")) return;
+    if (!confirm("Começar uma edição nova?\n\nA edição que está na tela vai ser apagada daqui.\nSe quiser guardar, clique em Cancelar e depois em “Salvar no computador”.")) return;
     marcar();
     var hoje = new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
     var n = (S.num.match(/\d+/) || [0])[0];
     S = {
       v: 1, name: S.name, logo: S.logo, date: hoje, tag: S.tag,
-      num: S.num.replace(/\d+/, String(+n + 1)) || "Edição nº 1",
+      num: /\d+/.test(S.num) ? S.num.replace(/\d+/, String(+n + 1)) : "Edição nº 1",
       title: "", sub: "", foot: hoje + " · " + S.name, cols: S.cols, mode: "colunas",
       arts: [{ id: uid(), col: 0, k: "Destaque", t: "", img: "", b: "" }].concat(S.cols > 1 ? [{ id: uid(), col: 1, k: "", t: "", img: "", b: "" }] : [])
     };
     render(); salvar(true);
     var t = $(".pg-title"); if (t) t.focus();
+    toast("Edição nova pronta. Comece pela manchete.");
   };
 
   function nomeArquivo(ext) {
@@ -584,7 +717,7 @@
 
   $("#bSalvar").onclick = function () {
     baixar(new Blob([JSON.stringify(S, null, 2)], { type: "application/json" }), nomeArquivo("json"));
-    toast("Arquivo salvo. Use “Abrir” para continuar editando depois.");
+    toast("Pronto! O arquivo foi para a pasta Downloads. Para continuar depois, use “Abrir”.");
   };
   $("#bAbrir").onclick = function () { $("#fJson").value = ""; $("#fJson").click(); };
   $("#fJson").addEventListener("change", function () {
@@ -592,75 +725,54 @@
     var r = new FileReader();
     r.onload = function () {
       try { var d = JSON.parse(r.result); marcar(); S = normalizar(d); render(); salvar(true); toast("Edição aberta."); }
-      catch (e) { toast("Esse arquivo não é uma edição do jornal."); }
+      catch (e) { toast("Esse arquivo não é uma edição do jornal. Escolha o arquivo que termina em .json."); }
     };
     r.readAsText(f);
   });
 
-  /* ---------- exportar ---------- */
+  /* ---------- enviar ---------- */
   function gerarImagem() {
     if (!window.htmlToImage) return Promise.reject(new Error("sem biblioteca"));
-    document.activeElement && document.activeElement.blur && document.activeElement.blur();
+    esconderImgbar();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     document.body.classList.add("exportando");
     var fim = function () { document.body.classList.remove("exportando"); };
     return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
       return htmlToImage.toBlob(page, { pixelRatio: 2, backgroundColor: "#ffffff", width: page.offsetWidth, height: page.offsetHeight, style: { margin: "0", boxShadow: "none" } });
     }).then(function (b) { fim(); return b; }, function (e) { fim(); throw e; });
   }
-  function ocupado(btn, t) { var o = btn.textContent; btn.textContent = t; btn.disabled = true; return function () { btn.textContent = o; btn.disabled = false; }; }
+  function ocupado(btn) { var o = btn.innerHTML; btn.disabled = true; btn.lastChild.textContent = "Aguarde…"; return function () { btn.innerHTML = o; btn.disabled = false; }; }
 
   $("#bCopiar").onclick = function () {
-    var btn = this, volta = ocupado(btn, "Gerando…");
+    var volta = ocupado(this);
     if (!navigator.clipboard || !window.ClipboardItem) {
-      gerarImagem().then(function (b) { volta(); baixar(b, nomeArquivo("png")); toast("Este navegador não copia imagem: baixei o PNG."); }, function () { volta(); toast("Não foi possível gerar a imagem."); });
+      gerarImagem().then(function (b) { volta(); baixar(b, nomeArquivo("png")); toast("Este navegador não deixa copiar imagem. Baixei a imagem na pasta Downloads."); }, function () { volta(); toast("Não consegui gerar a imagem. Tente de novo."); });
       return;
     }
-    // Promise dentro do ClipboardItem mantém o gesto do clique (necessário no Safari)
     var p = gerarImagem(), escrita;
     try { escrita = navigator.clipboard.write([new ClipboardItem({ "image/png": p })]); }
     catch (e) { escrita = Promise.reject(e); }
     escrita.then(function () {
-      volta(); toast("Imagem copiada. É só colar (Ctrl+V) no e-mail ou no SharePoint.");
+      volta(); toast("Copiado! Agora abra o e-mail e aperte Ctrl+V para colar.");
     }, function () {
-      p.then(function (b) { volta(); baixar(b, nomeArquivo("png")); toast("Não deu para copiar: baixei o PNG."); }, function () { volta(); toast("Não foi possível gerar a imagem."); });
+      p.then(function (b) { volta(); baixar(b, nomeArquivo("png")); toast("Não deu para copiar, então baixei a imagem na pasta Downloads."); }, function () { volta(); toast("Não consegui gerar a imagem. Tente de novo."); });
     });
   };
   $("#bPng").onclick = function () {
-    var volta = ocupado(this, "Gerando…");
-    gerarImagem().then(function (b) { volta(); baixar(b, nomeArquivo("png")); }, function () { volta(); toast("Não foi possível gerar a imagem."); });
+    var volta = ocupado(this);
+    gerarImagem().then(function (b) { volta(); baixar(b, nomeArquivo("png")); toast("A imagem foi para a pasta Downloads."); }, function () { volta(); toast("Não consegui gerar a imagem. Tente de novo."); });
   };
-  $("#bPdf").onclick = function () { document.activeElement && document.activeElement.blur && document.activeElement.blur(); window.print(); };
+  $("#bPdf").onclick = function () { esconderImgbar(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.print(); };
 
-  function paraDataUrl(src) {
-    if (/^data:/.test(src)) return Promise.resolve(src);
-    return fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
-      return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); });
-    }).catch(function () { return new URL(src, location.href).href; });
-  }
-  $("#bHtml").onclick = function () {
-    var volta = ocupado(this, "Gerando…");
-    var clone = page.cloneNode(true);
-    $$(".no-export, .drop", clone).forEach(function (n) { n.remove(); });
-    $$("[contenteditable]", clone).forEach(function (n) { n.removeAttribute("contenteditable"); n.removeAttribute("spellcheck"); n.removeAttribute("data-ph"); });
-    $$("[data-f],[data-a],[data-id],[data-col]", clone).forEach(function (n) { delete n.dataset.f; delete n.dataset.a; delete n.dataset.id; delete n.dataset.col; });
-    $$(".pg-sub", clone).forEach(function (n) { if (!n.textContent.trim()) n.remove(); });
-    clone.removeAttribute("id");
-    var imgs = $$("img", clone);
-    Promise.all(imgs.map(function (i) { return paraDataUrl(i.getAttribute("src")).then(function (u) { i.setAttribute("src", u); }); })).then(function () {
-      var css = $("#pagina-css").textContent + "\nbody{margin:0;background:#e8e6e1}.pg{margin:24px auto}.pg-free{background:#fff}";
-      var html = '<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' +
-        esc(S.name + " · " + S.num) + '</title>\n<link rel="stylesheet" href="' + $("#fontes").href.replace(/&/g, "&amp;") + '">\n<style>\n' + css + '\n</style>\n</head>\n<body>\n' +
-        clone.outerHTML + '\n</body>\n</html>\n';
-      volta(); baixar(new Blob([html], { type: "text/html" }), nomeArquivo("html"));
-    });
-  };
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-
-  // Ctrl+Z fora dos textos desfaz mudanças de layout
+  // Ctrl+Z fora dos textos desfaz mudanças de página
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !(e.target.isContentEditable)) { e.preventDefault(); desfazer(); }
   });
 
+  /* ---------- aviso de boas-vindas ---------- */
+  try { if (localStorage.getItem(CHAVE_AVISO)) $("#aviso").hidden = true; } catch (e) {}
+  $("#bAvisoOk").onclick = function () { $("#aviso").hidden = true; try { localStorage.setItem(CHAVE_AVISO, "1"); } catch (e) {} };
+
   render();
-  status(localStorage.getItem(CHAVE) ? "Rascunho carregado" : "Edição de exemplo");
+  status(localStorage.getItem(CHAVE) ? "Tudo salvo" : "Edição de exemplo", !!localStorage.getItem(CHAVE));
 })();

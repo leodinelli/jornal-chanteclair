@@ -3,29 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Chanteclair · Editor de edições</title>
+<title>The Chanteclair · Editor do jornal</title>
 <link rel="icon" href="assets/logo-chanteclair.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="fontes" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,400&family=Nunito:ital,wght@0,400;0,600;0,800;0,900;1,400;1,600&display=swap">
+<link id="fontes" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,900;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600&display=swap">
 
-<!-- Estilo do JORNAL (também vai junto no "Baixar HTML") -->
+<!-- Estilo do JORNAL (é o que aparece na imagem exportada) -->
 <style id="pagina-css">
-.pg{width:900px;box-sizing:border-box;padding:32px 40px 28px;background:#fff;color:#031d42;font-family:Nunito,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.pg{width:900px;box-sizing:border-box;overflow-wrap:anywhere;padding:32px 40px 28px;background:#fff;color:#031d42;font-family:Nunito,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .pg *{box-sizing:border-box}
 .pg-head{border-top:6px solid #031d42;border-bottom:1px solid #031d42;padding:22px 0;display:flex;align-items:center;justify-content:center;gap:36px}
 .pg-logo-w{position:relative;flex-shrink:0}
 .pg-logo{height:84px;width:auto;display:block}
-.pg-name{margin:0;font-family:"Playfair Display",Didot,"Bodoni 72",Georgia,serif;font-size:54px;font-weight:900;letter-spacing:.01em;line-height:1;white-space:nowrap}
+.pg-name{flex:0 1 auto;min-width:0;margin:0;font-family:"UnifrakturMaguntia","Old English Text MT","Engravers Old English",serif;font-size:64px;font-weight:400;letter-spacing:0;line-height:1.1;white-space:nowrap;text-align:center}
+.pg-name.quebra{white-space:normal}
 .pg-line{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-bottom:3px solid #031d42;font-family:"Playfair Display",Georgia,serif;font-size:14px;font-style:italic}
 .pg-lead{text-align:center;padding:30px 20px 26px;border-bottom:1px solid #c9d3e6}
 .pg-title{margin:0 auto;max-width:800px;font-size:38px;font-weight:800;line-height:1.15}
 .pg-sub{margin:12px auto 0;max-width:640px;font-size:18px;font-style:italic;line-height:1.45;color:#3d5380}
+.pg-sub:empty{display:none}
 .pg-body{position:relative;padding-top:22px}
 .pg-cols{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));align-items:start}
 .col{padding:0 22px;min-height:80px}
-.col:first-child{padding-left:0}
-.col:last-child{padding-right:0}
+.col:first-of-type{padding-left:0}
+.col:last-of-type{padding-right:0}
 .col+.col{border-left:1px solid #c9d3e6;align-self:stretch}
 .art{position:relative;margin-bottom:26px}
 .pg-free .art{position:absolute;margin:0;background:#fff}
@@ -37,83 +39,119 @@
 .art-b>:last-child{margin-bottom:0}
 .art-b ul,.art-b ol{margin:0 0 12px;padding-left:22px}
 .art-b a{color:#031d42;font-weight:800}
+.art-b img{display:block;max-width:100%;height:auto;margin:4px auto 12px}
 .quadro{background:#f2f5fa;padding:14px 16px;margin:0 0 14px;font-size:14px;line-height:1.75;font-weight:600}
 .quadro p{margin:0}
 .quadro-t{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#3d5380;margin-bottom:4px}
 .pg-foot{border-top:3px solid #f58e2f;margin-top:20px;padding-top:10px;text-align:center;font-size:12px;font-style:italic;font-weight:600;color:#3d5380}
-.pg-sub:empty{display:none}
 </style>
 
-<!-- Estilo do EDITOR (não vai para a exportação) -->
+<!-- Estilo do EDITOR (não aparece na imagem exportada) -->
 <style>
-:root{--ui:#14171c;--ui2:#1f242c;--uil:#3a414d;--uit:#e9ecf1;--uim:#9aa3b2;--hi:#f58e2f;--navy:#031d42}
+:root{--ui:#ffffff;--uil:#d5d9e0;--uit:#14202e;--uim:#5b6576;--hi:#f58e2f;--hiS:#fff1e4;--navy:#031d42}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:#e8e6e1;font-family:Nunito,"Segoe UI",system-ui,sans-serif;color:#14171c;min-height:100vh}
-.tb{position:sticky;top:0;z-index:20;background:var(--ui);color:var(--uit);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.tb-brand{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:17px;letter-spacing:.02em;margin-right:6px;white-space:nowrap}
-.grp{display:flex;align-items:center;gap:4px;padding-left:12px;border-left:1px solid var(--uil)}
-.grp-l{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--uim);margin-right:4px}
-.b{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--uit);font:600 13px Nunito,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
-.b:hover{background:var(--ui2);border-color:var(--uil)}
-.b:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
-.b.on{background:var(--hi);color:#14171c}
-.b.p{background:var(--hi);color:#14171c}
-.b.p:hover{background:#ffa24d}
-.b:disabled{opacity:.4;cursor:default;background:transparent}
-.b svg{width:16px;height:16px;flex-shrink:0}
-.st{margin-left:auto;font-size:12px;color:var(--uim);white-space:nowrap}
-.stage{padding:36px 20px 80px;overflow-x:auto}
+body{background:#e9e7e2;font-family:Nunito,"Segoe UI",system-ui,sans-serif;color:var(--uit);min-height:100vh;font-size:15px}
+
+/* faixa de ferramentas (parecida com o Word) */
+.topo{position:sticky;top:0;z-index:20;background:var(--ui);border-bottom:1px solid var(--uil);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.titulo{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--navy);color:#fff}
+.titulo strong{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:19px;letter-spacing:.02em}
+.titulo span{font-size:14px;color:#c4cee0}
+.salvo{margin-left:auto;font-size:14px;color:#d7e3f5;display:flex;align-items:center;gap:6px}
+.salvo svg{width:16px;height:16px}
+.ajuda{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;background:var(--hi);color:#1b1206;font-weight:800;font-size:15px;text-decoration:none}
+.ajuda:hover{background:#ffa24d}
+.ajuda svg{width:18px;height:18px}
+.ajuda:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.faixa{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;padding:6px 6px 0}
+.grupo{display:flex;flex-direction:column;padding:0 6px;border-right:1px solid var(--uil)}
+.grupo:last-child{border-right:0}
+.grupo-b{display:flex;align-items:flex-start;gap:4px;flex:1}
+.grupo-n{text-align:center;font-size:12px;color:var(--uim);padding:4px 0 6px;letter-spacing:.04em}
+.bg{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:68px;padding:6px 3px 5px;border:1px solid transparent;border-radius:6px;background:none;color:var(--uit);font:600 12.5px/1.2 Nunito,"Segoe UI",sans-serif;text-align:center;cursor:pointer}
+.bg svg{width:26px;height:26px;color:var(--navy)}
+.bg.dest{background:var(--hi);color:#1b1206;width:84px}
+.bg.dest svg{color:#1b1206}
+.bg:hover{background:var(--hiS);border-color:#f7c08e}
+.bg.dest:hover{background:#ffa24d}
+.bg.on{background:var(--hiS);border-color:var(--hi)}
+.bg:focus-visible,.bp:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.bg:disabled,.bp:disabled{opacity:.4;cursor:default;background:none;border-color:transparent}
+.pilha{display:flex;flex-direction:column;gap:4px}
+.linha{display:flex;gap:4px}
+.bp{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 8px;border:1px solid var(--uil);border-radius:6px;background:#fff;color:var(--uit);font:600 13px Nunito,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
+.bp:hover{background:var(--hiS);border-color:#f7c08e}
+.bp.on{background:var(--hi);border-color:var(--hi);color:#1b1206}
+.bp svg{width:17px;height:17px;color:var(--navy)}
+.bp b,.bp i,.bp u{font-size:17px;font-family:Georgia,serif}
+.bp.q{width:36px;justify-content:center;padding:0}
+
+.stage{padding:24px 20px 90px;overflow-x:auto}
 .pg{margin:0 auto;box-shadow:0 6px 30px rgba(0,0,0,.12)}
-.dica{max-width:900px;margin:0 auto 14px;font-size:13px;color:#5b6170}
-/* edição */
-[contenteditable]{outline:none;border-radius:2px;transition:box-shadow .12s}
-[contenteditable]:hover{box-shadow:0 0 0 1px rgba(245,142,47,.55)}
-[contenteditable]:focus{box-shadow:0 0 0 2px rgba(245,142,47,.9)}
-[data-ph]:empty::before{content:attr(data-ph);color:#9aa6bd;font-style:italic;font-weight:400;letter-spacing:normal;text-transform:none;font-size:14px}
-.art-k[data-ph]:empty::before{font-size:11px}
+.aviso{max-width:900px;margin:0 auto 16px;padding:12px 16px;background:#fff;border:1px solid var(--uil);border-left:5px solid var(--hi);border-radius:6px;font-size:15px;line-height:1.5;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.aviso a{color:var(--navy);font-weight:800}
+.aviso button{margin-left:auto}
+.aviso[hidden]{display:none}
+
+/* textos editáveis */
+[contenteditable]{outline:none;border-radius:2px}
+[contenteditable]:hover{box-shadow:0 0 0 1px rgba(245,142,47,.6)}
+[contenteditable]:focus{box-shadow:0 0 0 2px rgba(245,142,47,.95)}
+[data-ph]:empty::before{content:attr(data-ph);color:#8f9bb3;font-style:italic;font-weight:400;letter-spacing:normal;text-transform:none;font-size:15px}
+.art-k[data-ph]:empty::before{font-size:12px}
 body:not(.exportando) .pg-sub:empty{display:block}
-.no-export{font-family:Nunito,"Segoe UI",sans-serif}
-.art-tools{position:absolute;top:-17px;right:0;display:none;gap:2px;background:var(--ui);border-radius:6px;padding:2px;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+/* botões de cada matéria */
+.art-tools{position:absolute;top:-46px;left:0;display:none;gap:4px;background:var(--navy);border-radius:8px;padding:4px;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.25);font-family:Nunito,"Segoe UI",sans-serif}
+.pg-cols .col:last-of-type:not(:first-of-type) .art-tools,.art.dir>.art-tools{left:auto;right:0}
 .art:hover>.art-tools,.art:focus-within>.art-tools,.art.drag>.art-tools{display:flex}
-.at{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:4px;background:transparent;color:var(--uit);cursor:pointer;padding:0}
-.at:hover{background:var(--uil)}
-.at svg{width:15px;height:15px}
+.at{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 9px;border:0;border-radius:5px;background:transparent;color:#fff;font:700 13px Nunito,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
+.at:hover{background:rgba(255,255,255,.18)}
+.at svg{width:16px;height:16px}
 .at.mv{cursor:grab;touch-action:none}
-.art:hover{outline:1px dashed rgba(3,29,66,.25);outline-offset:6px}
+.at.del:hover{background:#c0392b}
+.art:hover{outline:1px dashed rgba(3,29,66,.3);outline-offset:6px}
 .art.drag{opacity:.45}
 .pg-free .art.drag{opacity:1;outline:2px solid var(--hi);box-shadow:0 10px 30px rgba(0,0,0,.18)}
-.art-rs{display:none;position:absolute;top:0;right:-10px;width:12px;height:100%;cursor:ew-resize;touch-action:none}
-.art-rs::after{content:"";position:absolute;top:50%;left:4px;width:4px;height:36px;margin-top:-18px;border-radius:2px;background:var(--hi)}
+.art.solta{outline:3px dashed var(--hi);outline-offset:4px}
+.art-rs{display:none;position:absolute;top:0;right:-12px;width:14px;height:100%;cursor:ew-resize;touch-action:none}
+.art-rs::after{content:"";position:absolute;top:50%;left:4px;width:6px;height:44px;margin-top:-22px;border-radius:3px;background:var(--hi)}
 .pg-free .art:hover>.art-rs,.pg-free .art.drag>.art-rs{display:block}
 .fig-tools{position:absolute;left:8px;bottom:8px;display:none;gap:6px}
 .art-fig:hover .fig-tools{display:flex}
-.fig-tools .b,.logo-b{background:rgba(20,23,28,.85);min-height:30px;font-size:12px}
+.fig-tools .at,.logo-b{background:rgba(3,29,66,.9)}
 .logo-b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none}
 .pg-logo-w:hover .logo-b{display:inline-flex}
-.drop{position:absolute;height:4px;border-radius:2px;background:var(--hi);pointer-events:none;z-index:6;display:none}
+.art-b img{cursor:pointer}
+.art-b img.sel{outline:3px solid var(--hi);outline-offset:2px}
+.imgbar{position:absolute;z-index:30;display:none;gap:4px;background:var(--navy);border-radius:8px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.imgbar.show{display:flex}
+.drop{position:absolute;height:5px;border-radius:3px;background:var(--hi);pointer-events:none;z-index:6;display:none}
 .pg-free{background-image:radial-gradient(rgba(3,29,66,.12) 1px,transparent 1px);background-size:20px 20px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ui);color:var(--uit);padding:10px 16px;border-radius:8px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:50;display:none;max-width:90vw}
-.toast.show{display:block}
-.toast .b{margin-left:10px;min-height:28px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:14px 20px;border-radius:10px;font-size:16px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:50;display:none;max-width:90vw;align-items:center;gap:12px}
+.toast.show{display:flex}
+.toast .bp{border:0;background:var(--hi);color:#1b1206}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
 /* exportando: some tudo que é do editor */
-.exportando .no-export,.exportando .drop{display:none!important}
 .exportando *{transition:none!important}
+.exportando .no-export,.exportando .drop,.exportando .imgbar{display:none!important}
 .exportando [contenteditable]{box-shadow:none!important}
 .exportando [data-ph]:empty::before{content:none}
 .exportando .art{outline:none!important}
+.exportando .art-b img{outline:none!important}
 .exportando .pg-free{background-image:none}
-.exportando .pg-sub:empty{display:none}
 @media print{
   @page{size:A4;margin:8mm}
   body{background:#fff}
-  .tb,.dica,.toast,.no-export,.drop{display:none!important}
+  .topo,.aviso,.toast,.no-export,.drop,.imgbar{display:none!important}
   .stage{padding:0;overflow:visible}
   .pg{box-shadow:none;zoom:.8}
   [contenteditable]{box-shadow:none!important}
   [data-ph]:empty::before{content:none}
   .art{outline:none!important}
+  .art-b img{outline:none!important}
   .pg-free{background-image:none}
   body .pg-sub:empty{display:none!important}
 }
@@ -121,54 +159,93 @@ body:not(.exportando) .pg-sub:empty{display:block}
 </head>
 <body>
 
-<div class="tb" role="toolbar" aria-label="Ferramentas do jornal">
-  <span class="tb-brand">The Chanteclair</span>
-
-  <div class="grp">
-    <span class="grp-l">Edição</span>
-    <button class="b" id="bNova" type="button">Nova</button>
-    <button class="b" id="bAbrir" type="button" title="Abrir uma edição salva (.json)">Abrir</button>
-    <button class="b" id="bSalvar" type="button" title="Salvar a edição como arquivo (.json) para editar depois">Salvar arquivo</button>
-    <button class="b" id="bDesfazer" type="button" title="Desfazer a última mudança de layout" disabled>Desfazer</button>
+<header class="topo">
+  <div class="titulo">
+    <strong>The Chanteclair</strong><span>Editor do jornal</span>
+    <span class="salvo" id="status" aria-live="polite"></span>
+    <a class="ajuda" href="ajuda.html" target="_blank" rel="noopener" title="Abrir o manual de uso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Ajuda</a>
   </div>
 
-  <div class="grp">
-    <span class="grp-l">Layout</span>
-    <button class="b" id="bAdd" type="button">+ Matéria</button>
-    <button class="b" data-cols="1" type="button" aria-label="1 coluna">1</button>
-    <button class="b" data-cols="2" type="button" aria-label="2 colunas">2</button>
-    <button class="b" data-cols="3" type="button" aria-label="3 colunas">3</button>
-    <button class="b" id="bLivre" type="button" title="Arrastar as matérias para qualquer lugar da página">Modo livre</button>
-  </div>
+  <div class="faixa" role="toolbar" aria-label="Ferramentas">
+    <div class="grupo">
+      <div class="grupo-b">
+        <button class="bg" id="bNova" type="button" title="Começar uma edição nova, em branco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>Nova edição</button>
+        <button class="bg" id="bAbrir" type="button" title="Abrir uma edição que você salvou no computador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 7v11a2 2 0 0 0 2 2h13l3-9H7l-3 9"/></svg>Abrir</button>
+        <button class="bg" id="bSalvar" type="button" title="Guardar esta edição como arquivo no computador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h9V3M7 21v-7h10v7"/></svg>Salvar no computador</button>
+        <button class="bg" id="bDesfazer" type="button" title="Desfazer a última coisa que você fez (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Desfazer</button>
+      </div>
+      <div class="grupo-n">Arquivo</div>
+    </div>
 
-  <div class="grp" id="fmt">
-    <span class="grp-l">Texto</span>
-    <button class="b" data-cmd="bold" type="button" aria-label="Negrito"><b>N</b></button>
-    <button class="b" data-cmd="italic" type="button" aria-label="Itálico"><i>I</i></button>
-    <button class="b" data-cmd="underline" type="button" aria-label="Sublinhado"><u>S</u></button>
-    <button class="b" data-cmd="link" type="button">Link</button>
-    <button class="b" data-cmd="insertUnorderedList" type="button">Lista</button>
-    <button class="b" data-cmd="justifyFull" type="button" title="Texto justificado">Justificar</button>
-    <button class="b" data-cmd="justifyLeft" type="button" title="Alinhar à esquerda">Esquerda</button>
-    <button class="b" data-cmd="quadro" type="button" title="Inserir um quadro destacado (ex.: lista de rotas)">Quadro</button>
-    <button class="b" data-cmd="removeFormat" type="button" title="Limpar formatação">Limpar</button>
-  </div>
+    <div class="grupo">
+      <div class="grupo-b">
+        <button class="bg" id="bAdd" type="button" title="Colocar mais uma matéria na página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M15 15v5M12.5 17.5h5"/></svg>Nova matéria</button>
+        <button class="bg" id="bImg" type="button" title="Colocar uma imagem onde está o cursor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/></svg>Imagem</button>
+        <button class="bg" data-cmd="quadro" type="button" title="Colocar um quadro destacado, como o de Rotas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 16h8"/></svg>Quadro</button>
+        <button class="bg" data-cmd="link" type="button" title="Transformar o texto selecionado em link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Link</button>
+      </div>
+      <div class="grupo-n">Inserir</div>
+    </div>
 
-  <div class="grp">
-    <span class="grp-l">Exportar</span>
-    <button class="b p" id="bCopiar" type="button">Copiar imagem</button>
-    <button class="b" id="bPng" type="button">PNG</button>
-    <button class="b" id="bHtml" type="button">HTML</button>
-    <button class="b" id="bPdf" type="button">PDF / Imprimir</button>
-  </div>
+    <div class="grupo" id="fmt">
+      <div class="grupo-b pilha">
+        <div class="linha">
+          <button class="bp q" data-cmd="bold" type="button" title="Negrito (Ctrl+B)" aria-label="Negrito"><b>N</b></button>
+          <button class="bp q" data-cmd="italic" type="button" title="Itálico (Ctrl+I)" aria-label="Itálico"><i>I</i></button>
+          <button class="bp q" data-cmd="underline" type="button" title="Sublinhado (Ctrl+U)" aria-label="Sublinhado"><u>S</u></button>
+          <button class="bp" data-cmd="insertUnorderedList" type="button" title="Lista com marcadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>Lista</button>
+        </div>
+        <div class="linha">
+          <button class="bp" data-cmd="justifyLeft" type="button" title="Alinhar à esquerda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg>Esquerda</button>
+          <button class="bp" data-cmd="justifyFull" type="button" title="Justificar (alinhado dos dois lados)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>Justificar</button>
+          <button class="bp" data-cmd="removeFormat" type="button" title="Tirar negrito, itálico e sublinhado do texto selecionado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 4h12M12 4l-4 16M4 20l16-16"/></svg>Limpar</button>
+        </div>
+      </div>
+      <div class="grupo-n">Texto</div>
+    </div>
 
-  <span class="st" id="status" aria-live="polite"></span>
-</div>
+    <div class="grupo">
+      <div class="grupo-b">
+        <div class="pilha">
+          <span style="font-size:12px;color:var(--uim);text-align:center">Colunas</span>
+          <div class="linha">
+            <button class="bp" data-cols="1" type="button" title="Uma coluna" aria-label="1 coluna">1</button>
+            <button class="bp" data-cols="2" type="button" title="Duas colunas" aria-label="2 colunas">2</button>
+            <button class="bp" data-cols="3" type="button" title="Três colunas" aria-label="3 colunas">3</button>
+          </div>
+        </div>
+        <button class="bg" id="bLivre" type="button" title="Arrastar as matérias para qualquer lugar da página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span id="bLivreT">Mover à vontade</span></button>
+      </div>
+      <div class="grupo-n">Página</div>
+    </div>
+
+    <div class="grupo">
+      <div class="grupo-b">
+        <button class="bg dest" id="bCopiar" type="button" title="Copiar a página pronta para colar no e-mail (Ctrl+V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copiar para o e-mail</button>
+        <button class="bg" id="bPng" type="button" title="Baixar a página pronta como imagem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar imagem</button>
+        <button class="bg" id="bPdf" type="button" title="Imprimir ou salvar em PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7"/></svg>Imprimir / PDF</button>
+      </div>
+      <div class="grupo-n">Enviar</div>
+    </div>
+
+  </div>
+</header>
 
 <main class="stage">
-  <p class="dica no-export">Clique em qualquer texto para editar. Passe o mouse numa matéria para mover, trocar a ordem, pôr imagem ou excluir. Tudo fica salvo neste navegador automaticamente.</p>
+  <div class="aviso no-export" id="aviso">
+    <span>Clique em qualquer texto para escrever, como no Word. Passe o mouse sobre uma matéria para ver os botões dela. Tudo fica salvo sozinho.</span>
+    <a href="ajuda.html" target="_blank" rel="noopener">Ver o manual</a>
+    <button class="bp" id="bAvisoOk" type="button">Entendi</button>
+  </div>
   <article class="pg" id="page" aria-label="Página do jornal"></article>
 </main>
+
+<div class="imgbar no-export" id="imgbar" role="toolbar" aria-label="Tamanho da imagem">
+  <button class="at" data-tam="33%" type="button">Pequena</button>
+  <button class="at" data-tam="50%" type="button">Média</button>
+  <button class="at" data-tam="100%" type="button">Grande</button>
+  <button class="at del" data-tam="x" type="button">Apagar imagem</button>
+</div>
 
 <input type="file" id="fImg" accept="image/*" class="vh" tabindex="-1" aria-hidden="true">
 <input type="file" id="fJson" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true">

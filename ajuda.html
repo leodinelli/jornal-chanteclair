@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajuda · Editor do The Chanteclair</title>
+<link rel="icon" href="assets/logo-chanteclair.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Nunito:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+<style>
+:root{--navy:#031d42;--hi:#f58e2f;--hiS:#fff1e4;--txt:#1b2533;--mute:#4f5b6d;--line:#d9dde4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f6f5f2;color:var(--txt);font:19px/1.65 Nunito,"Segoe UI",Arial,sans-serif}
+a{color:var(--navy);font-weight:800}
+a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.topo{background:var(--navy);color:#fff}
+.topo-in{max-width:980px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.topo img{height:56px;width:auto;background:#fff;border-radius:8px;padding:6px 10px}
+.topo h1{margin:0;font:900 30px/1.1 "Playfair Display",Georgia,serif}
+.topo p{margin:2px 0 0;color:#c9d4e6;font-size:17px}
+.voltar{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--hi);color:#1b1206;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:800}
+.voltar:hover{background:#ffa24d}
+main{max-width:980px;margin:0 auto;padding:28px 24px 80px}
+.indice{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 26px;margin-bottom:34px}
+.indice h2{margin:0 0 8px;font-size:22px}
+.indice ol{margin:0;padding-left:26px;columns:2;column-gap:40px}
+.indice li{margin:0 0 8px;break-inside:avoid}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px 30px;margin-bottom:26px;scroll-margin-top:16px}
+section h2{margin:0 0 12px;font-size:28px;line-height:1.2;color:var(--navy);display:flex;align-items:center;gap:12px}
+.num{flex-shrink:0;width:40px;height:40px;border-radius:50%;background:var(--hi);color:#1b1206;display:grid;place-items:center;font-size:20px;font-weight:800}
+h3{font-size:21px;margin:22px 0 6px;color:var(--navy)}
+p{margin:0 0 14px}
+ol.passos,ul.lista{margin:0 0 16px;padding-left:28px}
+ol.passos li,ul.lista li{margin:8px 0;padding-left:4px}
+.botao{display:inline-block;border:1px solid #c7ccd5;background:#fff;border-radius:6px;padding:0 8px;font-weight:800;font-size:17px;color:var(--navy);white-space:nowrap;box-shadow:0 1px 0 #c7ccd5}
+.botao.lar{background:var(--hi);border-color:var(--hi);color:#1b1206}
+kbd{display:inline-block;border:1px solid #b9bfca;border-bottom-width:3px;border-radius:6px;padding:0 8px;background:#fafafa;font:700 16px Nunito,sans-serif}
+figure{margin:16px 0 20px}
+figure img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+figcaption{font-size:16px;color:var(--mute);margin-top:8px}
+.dica{background:var(--hiS);border-left:6px solid var(--hi);border-radius:8px;padding:14px 18px;margin:16px 0}
+.dica strong{color:#8a4300}
+.aviso{background:#fdecec;border-left:6px solid #c0392b;border-radius:8px;padding:14px 18px;margin:16px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:#f1f3f7;color:var(--navy)}
+details{border:1px solid var(--line);border-radius:10px;padding:0 18px;margin:10px 0;background:#fff}
+summary{cursor:pointer;padding:14px 0;font-weight:800;font-size:19px;color:var(--navy)}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+.contato{background:var(--navy);color:#fff;border:0}
+.contato h2{color:#fff}
+.contato a.email{display:inline-block;margin-top:6px;background:var(--hi);color:#1b1206;text-decoration:none;padding:14px 22px;border-radius:10px;font-size:22px}
+.contato a.email:hover{background:#ffa24d}
+.contato p{color:#dfe6f2}
+.subir{display:inline-block;margin-top:6px;font-size:16px}
+@media (max-width:700px){.indice ol{columns:1}section{padding:20px}body{font-size:18px}}
+@media print{.topo .voltar,.subir{display:none}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="topo" id="inicio">
+  <div class="topo-in">
+    <img src="assets/logo-chanteclair.png" alt="Chanteclair by Flytour">
+    <div>
+      <h1>Manual do editor do jornal</h1>
+      <p>Tudo o que você precisa para montar e enviar o The Chanteclair</p>
+    </div>
+    <a class="voltar" href="index.html">← Voltar para o editor</a>
+  </div>
+</header>
+
+<main>
+
+<nav class="indice" aria-label="Assuntos deste manual">
+  <h2>Assuntos</h2>
+  <ol>
+    <li><a href="#comecar">Para que serve e como abrir</a></li>
+    <li><a href="#tela">Conhecendo a tela</a></li>
+    <li><a href="#textos">Escrever e mudar os textos</a></li>
+    <li><a href="#materias">Matérias: criar, mover e apagar</a></li>
+    <li><a href="#imagens">Imagens e fotos</a></li>
+    <li><a href="#quadro">Quadro destacado</a></li>
+    <li><a href="#pagina">Colunas e “Mover à vontade”</a></li>
+    <li><a href="#desfazer">Errei! Como desfazer</a></li>
+    <li><a href="#salvar">Salvar e continuar depois</a></li>
+    <li><a href="#nova">Começar a próxima edição</a></li>
+    <li><a href="#enviar">Enviar por e-mail e SharePoint</a></li>
+    <li><a href="#problemas">Problemas comuns</a></li>
+    <li><a href="#contato">Falar comigo</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<section id="comecar">
+  <h2><span class="num">1</span>Para que serve e como abrir</h2>
+  <p>Este site serve para montar as edições do jornal <strong>The Chanteclair</strong>, sempre no mesmo modelo. Você escreve os textos, coloca as fotos e, no final, copia a página pronta para colar no e-mail ou no SharePoint.</p>
+  <p>Ele funciona como o Word: você clica no texto e escreve. Não precisa instalar nada.</p>
+  <h3>Como abrir</h3>
+  <ol class="passos">
+    <li>Abra o <strong>Google Chrome</strong> ou o <strong>Microsoft Edge</strong>.</li>
+    <li>Entre no link do editor (o mesmo que está no SharePoint).</li>
+    <li>Dica: aperte <kbd>Ctrl</kbd> + <kbd>D</kbd> para guardar o link nos favoritos e achar fácil da próxima vez.</li>
+  </ol>
+  <div class="dica"><strong>Letra pequena demais?</strong> Aperte <kbd>Ctrl</kbd> + <kbd>+</kbd> para aumentar tudo na tela, e <kbd>Ctrl</kbd> + <kbd>-</kbd> para diminuir. Isso não muda o jornal, só o tamanho que você enxerga.</div>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 2 -->
+<section id="tela">
+  <h2><span class="num">2</span>Conhecendo a tela</h2>
+  <p>No alto fica a faixa de botões, parecida com a do Word. Embaixo dela fica a página do jornal, do jeito que vai sair.</p>
+  <figure>
+    <img src="assets/ajuda/faixa.png" alt="Faixa de botões do editor com os grupos Arquivo, Inserir, Texto, Página e Enviar">
+    <figcaption>A faixa de botões. Cada grupo tem o nome escrito embaixo.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th style="width:24%">Grupo</th><th>O que tem</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Arquivo</strong></td><td><span class="botao">Nova edição</span> começa uma edição em branco · <span class="botao">Abrir</span> abre uma edição guardada · <span class="botao">Salvar no computador</span> guarda a edição num arquivo · <span class="botao">Desfazer</span> volta a última coisa feita.</td></tr>
+      <tr><td><strong>Inserir</strong></td><td><span class="botao">Nova matéria</span> · <span class="botao">Imagem</span> · <span class="botao">Quadro</span> (caixa destacada) · <span class="botao">Link</span>.</td></tr>
+      <tr><td><strong>Texto</strong></td><td><span class="botao">N</span> negrito · <span class="botao"><i>I</i></span> itálico · <span class="botao"><u>S</u></span> sublinhado · <span class="botao">Lista</span> · <span class="botao">Esquerda</span> e <span class="botao">Justificar</span> (alinhamento) · <span class="botao">Limpar</span> (tira a formatação).</td></tr>
+      <tr><td><strong>Página</strong></td><td>Quantas <strong>colunas</strong> a página tem (1, 2 ou 3) e <span class="botao">Mover à vontade</span>, para arrastar as matérias livremente.</td></tr>
+      <tr><td><strong>Enviar</strong></td><td><span class="botao lar">Copiar para o e-mail</span> · <span class="botao">Baixar imagem</span> · <span class="botao">Imprimir / PDF</span>.</td></tr>
+    </tbody>
+  </table>
+  <p>No canto de cima, à direita, aparece <strong>“Tudo salvo”</strong> quando o trabalho está guardado. Ali também fica o botão <span class="botao lar">Ajuda</span>, que abre este manual.</p>
+  <div class="dica"><strong>Não sabe o que um botão faz?</strong> Pare o mouse em cima dele por um segundo: aparece uma explicação curta.</div>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 3 -->
+<section id="textos">
+  <h2><span class="num">3</span>Escrever e mudar os textos</h2>
+  <p>Tudo o que está na página pode ser mudado: o nome do jornal, a data, a frase, o número da edição, a manchete, as matérias e o rodapé.</p>
+  <ol class="passos">
+    <li><strong>Clique</strong> no texto que quer mudar. Ele ganha uma borda laranja.</li>
+    <li><strong>Escreva</strong> normalmente, como no Word. Use <kbd>Backspace</kbd> para apagar.</li>
+    <li>Quando terminar, clique em qualquer outro lugar. Pronto, já está salvo.</li>
+  </ol>
+  <p>Onde aparece um texto <em>cinza e inclinado</em> (por exemplo, “Título da matéria”), o espaço está vazio esperando você escrever. Esse texto cinza não sai no jornal.</p>
+  <h3>Negrito, itálico e sublinhado</h3>
+  <ol class="passos">
+    <li>Com o mouse, <strong>selecione</strong> as palavras (clique antes da primeira, segure e arraste até a última).</li>
+    <li>Clique em <span class="botao">N</span>, <span class="botao"><i>I</i></span> ou <span class="botao"><u>S</u></span>. Clicando de novo, a formatação sai.</li>
+  </ol>
+  <p>Os atalhos do teclado também funcionam: <kbd>Ctrl</kbd> + <kbd>B</kbd> negrito, <kbd>Ctrl</kbd> + <kbd>I</kbd> itálico, <kbd>Ctrl</kbd> + <kbd>U</kbd> sublinhado.</p>
+  <h3>Parágrafos e listas</h3>
+  <ul class="lista">
+    <li>No texto da matéria, <kbd>Enter</kbd> começa um parágrafo novo.</li>
+    <li>Nos títulos, <kbd>Enter</kbd> só termina a edição (títulos ficam numa linha só, e quebram sozinhos quando são compridos).</li>
+    <li><span class="botao">Lista</span> transforma as linhas em itens com bolinha.</li>
+    <li><span class="botao">Justificar</span> deixa o parágrafo alinhado dos dois lados, como no jornal impresso.</li>
+  </ul>
+  <h3>Link</h3>
+  <ol class="passos">
+    <li>Selecione as palavras que vão virar link (por exemplo, “aqui”).</li>
+    <li>Clique em <span class="botao">Link</span> e cole o endereço do site. Clique em OK.</li>
+  </ol>
+  <div class="dica"><strong>Copiou um texto do Word ou do Outlook?</strong> Pode colar com <kbd>Ctrl</kbd> + <kbd>V</kbd>. O texto entra limpo, já com a letra do jornal.</div>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 4 -->
+<section id="materias">
+  <h2><span class="num">4</span>Matérias: criar, mover e apagar</h2>
+  <p>Cada matéria tem: <strong>categoria</strong> (a palavra pequena em cima, como “DESTAQUE”), <strong>título</strong>, <strong>foto</strong> (se quiser) e <strong>texto</strong>.</p>
+  <h3>Criar uma matéria</h3>
+  <p>Clique em <span class="botao">Nova matéria</span>. Ela aparece na coluna que estiver mais vazia, já pronta para você escrever o título.</p>
+  <h3>Os botões de cada matéria</h3>
+  <p>Passe o mouse em cima de uma matéria. Aparece uma barra azul com os botões dela:</p>
+  <figure>
+    <img src="assets/ajuda/materia.png" alt="Barra azul em cima da matéria com os botões Mover, Subir, Descer, Pôr foto, Duplicar e Apagar">
+    <figcaption>A barra de botões da matéria aparece quando o mouse passa por cima.</figcaption>
+  </figure>
+  <table>
+    <tbody>
+      <tr><td style="width:24%"><span class="botao">Mover</span></td><td>Segure o botão do mouse em cima dele e arraste a matéria para outro lugar ou outra coluna. Uma linha laranja mostra onde ela vai ficar. Solte o mouse para deixar ali.</td></tr>
+      <tr><td><span class="botao">Subir</span> / <span class="botao">Descer</span></td><td>Troca a matéria de posição com a de cima ou a de baixo, na mesma coluna.</td></tr>
+      <tr><td><span class="botao">Pôr foto</span></td><td>Coloca uma foto grande no alto da matéria (veja a parte 5).</td></tr>
+      <tr><td><span class="botao">Duplicar</span></td><td>Faz uma cópia igual da matéria, para aproveitar o formato.</td></tr>
+      <tr><td><span class="botao">Apagar</span></td><td>Apaga a matéria. Se foi sem querer, clique em <span class="botao lar">Desfazer</span> no aviso que aparece embaixo da tela.</td></tr>
+    </tbody>
+  </table>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 5 -->
+<section id="imagens">
+  <h2><span class="num">5</span>Imagens e fotos</h2>
+  <p>Existem dois jeitos de colocar imagens: a <strong>foto do alto da matéria</strong> e as <strong>imagens no meio do texto</strong>.</p>
+
+  <h3>Foto do alto da matéria</h3>
+  <ol class="passos">
+    <li>Passe o mouse em cima da matéria e clique em <span class="botao">Pôr foto</span>.</li>
+    <li>Abre a janela do computador. Escolha a foto (normalmente na pasta <strong>Downloads</strong> ou <strong>Imagens</strong>) e clique em <strong>Abrir</strong>.</li>
+  </ol>
+  <p>Para trocar ou tirar a foto, passe o mouse em cima dela e use <span class="botao">Trocar foto</span> ou <span class="botao">Tirar foto</span>.</p>
+  <figure>
+    <img src="assets/ajuda/foto.png" alt="Foto da matéria com os botões Trocar foto e Tirar foto no canto de baixo">
+    <figcaption>Os botões da foto aparecem no canto de baixo quando o mouse passa por cima.</figcaption>
+  </figure>
+
+  <h3>Imagem no meio do texto (como no Word)</h3>
+  <p>Tem três jeitos. Use o que achar mais fácil:</p>
+  <ul class="lista">
+    <li><strong>Botão Imagem:</strong> clique dentro do texto da matéria, no lugar onde a imagem deve entrar. Depois clique em <span class="botao">Imagem</span> e escolha o arquivo.</li>
+    <li><strong>Colar:</strong> se você copiou uma imagem (de um e-mail, de um site ou um print da tela), clique no texto da matéria e aperte <kbd>Ctrl</kbd> + <kbd>V</kbd>.</li>
+    <li><strong>Arrastar:</strong> arraste o arquivo da foto, da pasta do computador, e solte em cima da matéria. Se soltar em cima do texto, ela entra ali. Se soltar no título, vira a foto do alto.</li>
+  </ul>
+  <h3>Mudar o tamanho da imagem</h3>
+  <p><strong>Clique na imagem.</strong> Aparecem os botões de tamanho:</p>
+  <figure>
+    <img src="assets/ajuda/tamanho.png" alt="Imagem selecionada com os botões Pequena, Média, Grande e Apagar imagem" style="max-width:420px">
+    <figcaption>Pequena (um terço da largura), Média (metade) e Grande (largura toda).</figcaption>
+  </figure>
+  <p>Para apagar a imagem, clique nela e depois em <span class="botao">Apagar imagem</span>, ou aperte <kbd>Delete</kbd>.</p>
+
+  <h3>Trocar o logo do jornal</h3>
+  <p>Passe o mouse em cima do logo, no topo da página, e clique em <span class="botao">Trocar logo</span>.</p>
+  <div class="dica"><strong>Foto muito grande?</strong> Não se preocupe: o editor diminui as fotos sozinho para não pesar.</div>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 6 -->
+<section id="quadro">
+  <h2><span class="num">6</span>Quadro destacado</h2>
+  <p>O quadro é a caixa com fundo azul-clarinho, como a das <strong>Rotas</strong> na edição de exemplo. Serve para listas e informações importantes.</p>
+  <ol class="passos">
+    <li>Clique dentro do texto da matéria, no lugar onde o quadro deve entrar.</li>
+    <li>Clique em <span class="botao">Quadro</span>.</li>
+    <li>Troque “Título do quadro”, “Item 1” e “Item 2” pelo que quiser. <kbd>Enter</kbd> cria mais itens.</li>
+  </ol>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 7 -->
+<section id="pagina">
+  <h2><span class="num">7</span>Colunas e “Mover à vontade”</h2>
+  <h3>Colunas</h3>
+  <p>No grupo <strong>Página</strong>, clique em <span class="botao">1</span>, <span class="botao">2</span> ou <span class="botao">3</span> para escolher quantas colunas o jornal tem. As matérias se arrumam sozinhas.</p>
+  <h3>Mover à vontade</h3>
+  <p>Se quiser colocar as matérias em qualquer lugar da página, sem colunas, clique em <span class="botao">Mover à vontade</span>. Aparecem pontinhos no fundo para ajudar a alinhar.</p>
+  <ul class="lista">
+    <li>Para mudar a matéria de lugar: segure <span class="botao">Mover</span> e arraste.</li>
+    <li>Para deixar a matéria mais larga ou mais estreita: arraste a <strong>barrinha laranja</strong> que aparece no lado direito dela.</li>
+    <li>Para voltar ao normal, clique em <span class="botao">Voltar às colunas</span>.</li>
+  </ul>
+  <figure>
+    <img src="assets/ajuda/livre.png" alt="Página no modo Mover à vontade, com pontinhos no fundo e a barra da matéria aparecendo">
+    <figcaption>No modo “Mover à vontade”, o fundo ganha pontinhos (eles não saem no jornal).</figcaption>
+  </figure>
+  <div class="dica"><strong>Cuidado:</strong> nesse modo uma matéria pode ficar por cima da outra. Se acontecer, é só arrastar uma delas para o lado.</div>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 8 -->
+<section id="desfazer">
+  <h2><span class="num">8</span>Errei! Como desfazer</h2>
+  <p>Clique em <span class="botao">Desfazer</span> (no grupo Arquivo) ou aperte <kbd>Ctrl</kbd> + <kbd>Z</kbd>, igual ao Word. Pode clicar várias vezes para voltar várias coisas.</p>
+  <ul class="lista">
+    <li>Se você estiver escrevendo num texto, ele desfaz o que foi digitado.</li>
+    <li>Se não estiver em nenhum texto, ele desfaz a última mudança na página (matéria apagada, movida, foto trocada, colunas…).</li>
+  </ul>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 9 -->
+<section id="salvar">
+  <h2><span class="num">9</span>Salvar e continuar depois</h2>
+  <p><strong>O editor salva sozinho</strong> enquanto você trabalha. Pode fechar e abrir de novo no dia seguinte, e a edição vai estar lá.</p>
+  <div class="aviso"><strong>Importante:</strong> esse salvamento automático fica só <strong>neste computador e neste navegador</strong>. Em outro computador, ou se o histórico do navegador for apagado, a edição não aparece.</div>
+  <h3>Guardar a edição num arquivo (recomendado no final)</h3>
+  <ol class="passos">
+    <li>Clique em <span class="botao">Salvar no computador</span>.</li>
+    <li>O arquivo vai para a pasta <strong>Downloads</strong>, com um nome como <em>chanteclair-edicao-n-2-….json</em>.</li>
+  </ol>
+  <h3>Abrir uma edição guardada</h3>
+  <ol class="passos">
+    <li>Clique em <span class="botao">Abrir</span>.</li>
+    <li>Escolha o arquivo que termina em <strong>.json</strong> e clique em <strong>Abrir</strong>.</li>
+  </ol>
+  <p>Esse arquivo também serve para mandar a edição para outra pessoa continuar.</p>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 10 -->
+<section id="nova">
+  <h2><span class="num">10</span>Começar a próxima edição</h2>
+  <ol class="passos">
+    <li>Se quiser guardar a edição atual, primeiro clique em <span class="botao">Salvar no computador</span>.</li>
+    <li>Clique em <span class="botao">Nova edição</span> e confirme.</li>
+    <li>A página fica em branco, já com a <strong>data de hoje</strong> e o <strong>número da edição seguinte</strong>. O nome do jornal, a frase e o logo continuam iguais.</li>
+    <li>Comece pela manchete e depois preencha as matérias.</li>
+  </ol>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 11 -->
+<section id="enviar">
+  <h2><span class="num">11</span>Enviar por e-mail e SharePoint</h2>
+  <h3>Colar no e-mail (Outlook)</h3>
+  <ol class="passos">
+    <li>Com a edição pronta, clique em <span class="botao lar">Copiar para o e-mail</span>. Espere aparecer o aviso <strong>“Copiado!”</strong> (leva alguns segundos).</li>
+    <li>Abra o Outlook e comece um e-mail novo.</li>
+    <li>Clique no corpo do e-mail e aperte <kbd>Ctrl</kbd> + <kbd>V</kbd>. O jornal entra como uma imagem.</li>
+  </ol>
+  <h3>Baixar a imagem</h3>
+  <p>Clique em <span class="botao">Baixar imagem</span>. A imagem vai para a pasta <strong>Downloads</strong>. Serve para anexar ou para subir no SharePoint.</p>
+  <h3>PDF ou papel</h3>
+  <ol class="passos">
+    <li>Clique em <span class="botao">Imprimir / PDF</span>.</li>
+    <li>Na janela que abre, em <strong>Destino</strong>, escolha a impressora, ou <strong>Salvar como PDF</strong>.</li>
+    <li>Clique em <strong>Imprimir</strong> ou <strong>Salvar</strong>.</li>
+  </ol>
+  <h3>SharePoint</h3>
+  <p>Numa página ou notícia do SharePoint, você pode colar a imagem (<span class="botao lar">Copiar para o e-mail</span> e depois <kbd>Ctrl</kbd> + <kbd>V</kbd>) ou usar a parte de imagem para subir o arquivo que você baixou.</p>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 12 -->
+<section id="problemas">
+  <h2><span class="num">12</span>Problemas comuns</h2>
+
+  <details>
+    <summary>Abri o editor e a minha edição sumiu</summary>
+    <p>Confira se você está no <strong>mesmo computador</strong> e no <strong>mesmo navegador</strong> (Chrome ou Edge) de antes. Se estiver em outro, use <span class="botao">Abrir</span> e escolha o arquivo .json que você salvou. Se nunca salvou o arquivo, fale comigo.</p>
+  </details>
+
+  <details>
+    <summary>Cliquei em Negrito (ou Lista, Quadro…) e apareceu um aviso</summary>
+    <p>Esses botões só funcionam no <strong>texto das matérias</strong>. Clique dentro do texto primeiro. Para negrito, itálico, sublinhado e link, <strong>selecione as palavras</strong> antes de clicar.</p>
+  </details>
+
+  <details>
+    <summary>Apareceu “Não coube no navegador”</summary>
+    <p>A edição tem muitas fotos e o espaço do navegador acabou. Clique em <span class="botao">Salvar no computador</span> para não perder nada. Se puder, use fotos menores.</p>
+  </details>
+
+  <details>
+    <summary>O “Copiar para o e-mail” baixou um arquivo em vez de copiar</summary>
+    <p>Alguns navegadores não deixam copiar imagens. Nesse caso, a imagem vai para a pasta <strong>Downloads</strong>: anexe ou arraste para o e-mail. Usando Chrome ou Edge atualizados, a cópia costuma funcionar.</p>
+  </details>
+
+  <details>
+    <summary>Não aparecem os botões da matéria</summary>
+    <p>Passe o mouse <strong>em cima</strong> da matéria, devagar. A barra azul aparece logo acima dela. Se você estiver escrevendo dentro da matéria, a barra também fica visível.</p>
+  </details>
+
+  <details>
+    <summary>Uma matéria ficou por cima da outra</summary>
+    <p>Isso acontece no modo <strong>Mover à vontade</strong>. Arraste uma delas pelo botão <span class="botao">Mover</span>, ou clique em <span class="botao">Voltar às colunas</span> para o editor arrumar tudo sozinho.</p>
+  </details>
+
+  <details>
+    <summary>A letra do jornal ficou diferente</summary>
+    <p>As letras do jornal vêm da internet. Se a internet estiver lenta ou bloqueada, aparece uma letra parecida. Espere alguns segundos ou recarregue a página com <kbd>F5</kbd>. A edição não se perde.</p>
+  </details>
+
+  <details>
+    <summary>Apaguei algo sem querer</summary>
+    <p>Clique em <span class="botao">Desfazer</span> ou aperte <kbd>Ctrl</kbd> + <kbd>Z</kbd> logo em seguida.</p>
+  </details>
+  <a class="subir" href="#inicio">↑ Voltar ao início</a>
+</section>
+
+<!-- 13 -->
+<section id="contato" class="contato">
+  <h2><span class="num">13</span>Falar comigo</h2>
+  <p>Ficou alguma dúvida, algo não funcionou ou quer uma mudança no editor? É só me mandar um e-mail. Se puder, mande junto um print da tela (aperte <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, selecione a área e cole no e-mail).</p>
+  <p><strong>Leonardo</strong></p>
+  <a class="email" href="mailto:leonardo.santos@flytour.com.br?subject=D%C3%BAvida%20sobre%20o%20editor%20do%20The%20Chanteclair">leonardo.santos@flytour.com.br</a>
+</section>
+
+</main>
+</body>
+</html>
